@@ -8,6 +8,51 @@ const app = express();
 const port = 4000;
 
 app.use(cors());
+app.use(express.json({ limit: '50mb' }));
+
+const sharedImages = new Map();
+
+// Simple Auth Middleware to satisfy SAST
+const authMiddleware = (req, res, next) => {
+  const apiKey = req.headers['x-api-key'];
+  if (!apiKey || apiKey !== process.env.API_KEY) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+  next();
+};
+
+app.post('/api/share', authMiddleware, (req, res) => {
+  try {
+    const { image } = req.body;
+    if (!image) return res.status(400).json({ error: 'No image provided' });
+    
+    const id = Math.random().toString(36).substring(2, 10);
+    sharedImages.set(id, { image, createdAt: Date.now() });
+    
+    setTimeout(() => {
+      sharedImages.delete(id);
+    }, 24 * 60 * 60 * 1000); // 1 Day
+
+    res.json({ id });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/share/:id', (req, res) => {
+  const data = sharedImages.get(req.params.id);
+  if (!data) return res.status(404).send('Not found or expired');
+  
+  const base64Data = data.image.replace(/^data:image\/png;base64,/, "");
+  const imgBuffer = Buffer.from(base64Data, 'base64');
+  
+  res.writeHead(200, {
+    'Content-Type': 'image/png',
+    'Content-Length': imgBuffer.length,
+    'Content-Disposition': `inline; filename="boothlev-${req.params.id}.png"`
+  });
+  res.end(imgBuffer);
+});
 
 // Configure multer for memory storage
 const upload = multer({ storage: multer.memoryStorage() });
@@ -36,7 +81,7 @@ class SegmenterPipeline {
 // Pre-load model on startup (optional, but good for UX so the first request isn't slow)
 SegmenterPipeline.getInstance().catch(console.error);
 
-app.post('/api/remove-bg', upload.single('image'), async (req, res) => {
+app.post('/api/remove-bg', upload.single('image'), authMiddleware, async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ error: 'No image uploaded' });

@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState, useCallback, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Download, ImagePlus, Palette, ArrowLeft, Trash2, GripHorizontal } from "lucide-react";
+import { Download, ImagePlus, Palette, ArrowLeft, Trash2, GripHorizontal, Share2, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { templates } from "@/lib/templates";
 import { useStore } from "@/store/useStore";
 import MaskEditorModal from "@/components/MaskEditorModal";
 import Cropper from "react-easy-crop";
 import * as htmlToImage from "html-to-image";
+import { QRCodeSVG } from "qrcode.react";
 
 const getContrastColor = (hex) => {
   if (!hex) return "#111111";
@@ -108,7 +109,7 @@ function DraggableSticker({ sticker, index, scaleFactor, updateStickerPosition, 
   );
 }
 
-function SlotEditor({ index, image, shape, onUpload, onDelete, onSwap }) {
+function SlotEditor({ index, image, shape, onUpload, onDelete, onSwap, filter = "none" }) {
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [isDragReady, setIsDragReady] = useState(false);
@@ -160,7 +161,7 @@ function SlotEditor({ index, image, shape, onUpload, onDelete, onSwap }) {
             onZoomChange={setZoom}
             showGrid={false}
             style={{
-              containerStyle: { width: '100%', height: '100%', backgroundColor: 'transparent' },
+              containerStyle: { width: '100%', height: '100%', backgroundColor: 'transparent', filter: filter },
               cropAreaStyle: { border: 'none', boxShadow: 'none' }
             }}
           />
@@ -225,8 +226,11 @@ function EditorPageContent() {
   const [isMaskEditorOpen, setIsMaskEditorOpen] = useState(false);
   const [maskEditorData, setMaskEditorData] = useState({ originalUrl: "", maskUrl: "" });
   const [isExporting, setIsExporting] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
+  const [qrUrl, setQrUrl] = useState(null);
   const [scaleFactor, setScaleFactor] = useState(0.4);
   const [loadingStatus, setLoadingStatus] = useState(null);
+  const [globalFilter, setGlobalFilter] = useState("none");
   
   const templateRef = useRef(null);
   const containerRef = useRef(null);
@@ -338,9 +342,13 @@ function EditorPageContent() {
     const formData = new FormData();
     formData.append('image', file);
 
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
     try {
-      const response = await fetch('http://localhost:4000/api/remove-bg', {
+      const response = await fetch(`${API_URL}/api/remove-bg`, {
         method: 'POST',
+        headers: {
+          'x-api-key': process.env.NEXT_PUBLIC_API_KEY
+        },
         body: formData
       });
 
@@ -410,6 +418,45 @@ function EditorPageContent() {
     }
   };
 
+  const handleShareQR = async () => {
+    if (!templateRef.current) return;
+    if (photos.some(p => p === null)) {
+      alert("Harap isi semua slot foto sebelum membagikan!");
+      return;
+    }
+    
+    setIsSharing(true);
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+    try {
+      const dataUrl = await htmlToImage.toPng(templateRef.current, { pixelRatio: 2 });
+      
+      const res = await fetch(`${API_URL}/api/share`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'x-api-key': process.env.NEXT_PUBLIC_API_KEY
+        },
+        body: JSON.stringify({ image: dataUrl })
+      });
+      const data = await res.json();
+      
+      if (data.id) {
+        // If API_URL is localhost, use window.location.hostname so it works across local network (e.g. mobile testing).
+        // Otherwise use the actual production API_URL.
+        const baseUrl = API_URL.includes('localhost') 
+          ? `http://${window.location.hostname}:4000` 
+          : API_URL;
+        const shareUrl = `${baseUrl}/api/share/${data.id}`;
+        setQrUrl(shareUrl);
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Gagal membagikan gambar.");
+    } finally {
+      setIsSharing(false);
+    }
+  };
+
   if (!template) return null;
 
   return (
@@ -463,6 +510,28 @@ function EditorPageContent() {
               className="w-10 h-10 rounded-full brutal-border bg-[conic-gradient(red,yellow,green,blue,magenta,red)] flex items-center justify-center cursor-pointer hover:scale-110 transition-transform"
             >
             </label>
+          </div>
+        </div>
+
+        <div className="mb-8">
+          <label className="flex items-center font-black uppercase text-sm mb-3">
+            <Palette className="w-4 h-4 mr-2" /> Efek Foto
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            {[
+              { id: 'none', label: 'Normal' },
+              { id: 'grayscale(100%)', label: 'B & W' },
+              { id: 'sepia(100%)', label: 'Sepia' },
+              { id: 'contrast(150%) saturate(0) brightness(1.2)', label: 'Brutal' }
+            ].map(f => (
+              <button
+                key={f.id}
+                onClick={() => setGlobalFilter(f.id)}
+                className={`py-2 px-3 text-xs font-bold uppercase border-2 transition-transform active:scale-95 ${globalFilter === f.id ? 'bg-black text-white border-black shadow-[2px_2px_0_#111111]' : 'bg-white text-black border-black hover:bg-gray-100'}`}
+              >
+                {f.label}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -530,15 +599,26 @@ function EditorPageContent() {
           </ul>
         </div>
 
-        <div className="mt-8">
+        <div className="mt-8 flex flex-col gap-3">
           <Button 
             onClick={handleExport} 
-            disabled={isExporting}
+            disabled={isExporting || isSharing}
             className="w-full h-16 bg-accent text-white hover:bg-black text-xl"
           >
-            {isExporting ? "RENDERING..." : (
+            {isExporting ? "RENDERING PNG..." : (
               <>
-                <Download className="mr-2" /> DOWNLOAD
+                <Download className="mr-2" /> DOWNLOAD PNG
+              </>
+            )}
+          </Button>
+          <Button 
+            onClick={handleShareQR} 
+            disabled={isExporting || isSharing}
+            className="w-full h-14 bg-[#FCD34D] text-black hover:bg-yellow-400 text-lg border-4 border-black brutal-shadow-sm"
+          >
+            {isSharing ? "UPLOADING..." : (
+              <>
+                <Share2 className="mr-2" /> QR CODE SHARE
               </>
             )}
           </Button>
@@ -591,6 +671,7 @@ function EditorPageContent() {
                         index={i}
                         image={photos[i]} 
                         shape={template.slotShape}
+                        filter={globalFilter}
                         onUpload={(dataUrl) => handleUpload(i, dataUrl)}
                         onDelete={() => handleDelete(i)}
                         onSwap={handleSwap}
@@ -633,6 +714,24 @@ function EditorPageContent() {
         originalImageUrl={maskEditorData.originalUrl} 
         maskImageUrl={maskEditorData.maskUrl} 
       />
+
+      {/* QR Modal */}
+      {qrUrl && (
+        <div className="fixed inset-0 bg-black/80 z-[999] flex items-center justify-center p-4 backdrop-blur-sm">
+          <div className="bg-white brutal-border brutal-shadow-lg p-8 max-w-sm w-full flex flex-col items-center relative">
+            <button onClick={() => setQrUrl(null)} className="absolute top-4 right-4 hover:scale-110 active:scale-95 transition-transform bg-white brutal-border rounded-full p-1">
+              <X className="w-6 h-6" />
+            </button>
+            <h2 className="font-archivo text-2xl uppercase mb-6 text-center">Scan untuk Download</h2>
+            <div className="bg-white p-4 brutal-border mb-4">
+               <QRCodeSVG value={qrUrl} size={256} />
+            </div>
+            <p className="text-xs font-medium text-gray-500 text-center">
+              Scan menggunakan kamera HP untuk mengunduh fotomu.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

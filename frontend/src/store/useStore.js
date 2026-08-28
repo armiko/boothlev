@@ -8,6 +8,9 @@ export const useStore = create(
       templateId: null,
       stickers: [],
       bgColor: "",
+      isMuted: false,
+      
+      toggleMuted: () => set((state) => ({ isMuted: !state.isMuted })),
       
       setTemplate: (id) => set({ templateId: id }),
       

@@ -16,6 +16,10 @@ export default function Footer() {
         .
       </p>
       <div className="flex items-center justify-center gap-4 mt-4 text-xs font-archivo uppercase opacity-60">
+        <Link href="/changelog" className="hover:text-primary transition-colors hover:underline decoration-primary underline-offset-4">
+          Changelog
+        </Link>
+        <span>•</span>
         <Link href="/tos" className="hover:text-primary transition-colors hover:underline decoration-primary underline-offset-4">
           Terms of Service
         </Link>

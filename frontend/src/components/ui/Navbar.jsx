@@ -11,7 +11,7 @@ export default function Navbar() {
       </Link>
       <div className="hidden md:flex items-center gap-6">
         <span className="bg-secondary text-text-dark brutal-border px-3 py-1 font-black text-xs uppercase tracking-widest brutal-shadow-sm">
-          Beta v1.0
+          V2.0
         </span>
       </div>
     </nav>

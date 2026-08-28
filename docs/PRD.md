@@ -1,12 +1,13 @@
-# Product Requirements Document (PRD): Boothlev
+# Product Requirements Document (PRD): Boothlev V2.0
 
 ## Overview
-Boothlev is a web application that brings the authentic photobooth experience to users' devices. The core editor and image rendering run fully client-side for maximum privacy and performance, while a standalone, self-hosted backend handles advanced AI tasks like background removal.
+Boothlev is a web application that brings the authentic photobooth experience to users' devices. The core editor and image rendering run fully client-side for maximum privacy and performance, while a standalone, self-hosted backend handles advanced AI tasks- ✨ **Self-Hosted AI Background Removal**: Upload custom images, and the standalone `backend` will remove the background using *transformers.js* (No external API Keys needed, but the backend itself requires a custom `x-api-key` header for access).
+- 🖌️ **Interactive Manual Masking**: A powerful built-in mask editor allows you to manually refine the AI background removal by painting parts to keep or remove.sses the image on a self-hosted backend.
 
 ## Target Audience
 Users who want a quick, easy, and privacy-friendly way to create photobooth-style collages without installing an app. Photos are kept local on the device, except when explicitly using the AI Background Removal feature which securely processes the image on a self-hosted backend.
 
-## Features (MVP)
+## Features (V2.0)
 1. **Template Selection**
    - 18 Presets categorized into:
      - **PHOTOSTRIP:** Classic 3, Classic 4, Spaced 3, Rounded 3, Wavy 3, Deco 3
@@ -22,6 +23,7 @@ Users who want a quick, easy, and privacy-friendly way to create photobooth-styl
    - Sequential capture based on template slots.
    - Timer countdown (e.g., 3s / 5s / 10s).
    - Flash animation & shutter sound.
+   - Background Music (8-bit arcade BGM) playing during the capture session.
    - Mirror preview (results saved unmirrored to match real camera).
    - Retake last photo option.
 
@@ -29,17 +31,19 @@ Users who want a quick, easy, and privacy-friendly way to create photobooth-styl
    - Review all captured photos.
    - Retake specific photo or retake all.
 
-5. **Advanced Simple Editor**
+3. **Advanced Simple Editor**
    - **Upload & Crop:** Upload new photos for empty slots. Zoom and pan using `react-easy-crop`.
    - **Drag & Drop Reordering:** Reorder photos by dragging slots using the Grip icon.
    - **Delete Photo:** Remove photos from individual slots to replace them.
    - **Custom Frame Colors:** Change frame background dynamically (Neo-Brutalism palette).
    - **Themed Stickers:** Automatic rendering of SVG-scaled emojis overlapping slots.
+   - **Visual Effects (Filters):** Apply Neo-brutalism inspired CSS filters (B&W, Sepia, High Contrast) dynamically to the photos.
    - Real-time scaling preview matching print proportions.
 
-6. **Export & Download**
+6. **Export & Download / Share**
    - High-fidelity export using `html-to-image`.
    - Resolution choices: 3x scaled rendering for print-ready quality.
+   - **QR Code Local Sharing:** Export image to a backend endpoint and display a QR code so users can scan and download directly to their phones (offline-first sharing). Gambar di server akan otomatis terhapus dalam waktu 1 Hari.
 
 ## Non-Functional Requirements
 - **Responsive:** Must be comfortable to use on mobile phones.

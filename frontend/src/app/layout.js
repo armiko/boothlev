@@ -1,6 +1,7 @@
 import { Archivo_Black, Inter, JetBrains_Mono } from "next/font/google";
 import Navbar from "@/components/ui/Navbar";
 import Footer from "@/components/ui/Footer";
+import GlobalAudio from "@/components/GlobalAudio";
 import "./globals.css";
 
 const archivoBlack = Archivo_Black({
@@ -32,6 +33,7 @@ export default function RootLayout({ children }) {
       className={`${archivoBlack.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-inter bg-bg-light text-text-dark">
+        <GlobalAudio />
         <Navbar />
         <main className="flex-1">
           {children}

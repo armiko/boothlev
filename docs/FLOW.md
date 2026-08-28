@@ -15,8 +15,11 @@ graph TD
     D3 -->|Retake| D
     D3 -->|Lanjut| E
     
-    E --> F[Preview Real-time]
-    F --> G[Download PNG/JPG]
+    E --> F[Preview Real-time & CSS Filters]
+    F --> G[Download High-Res PNG]
+    F --> I[QR Code Sharing]
+    
+    G --> J((END))
 ```
 
 ## Detailed Steps
@@ -26,12 +29,12 @@ graph TD
    - **Upload:** User memilih file dari device.
    - **Kamera:** Meminta izin akses kamera via WebRTC.
 3. **Mode Photobooth (Kamera):**
-   - Pengalaman layaknya photobooth asli.
+   - Pengalaman layaknya photobooth asli dengan iringan musik 8-bit arcade.
    - Timer otomatis (3s) untuk setiap frame.
    - Animasi flash dan suara shutter untuk setiap pengambilan.
 4. **Custom Waifu Upload & AI Background Removal (Standalone Backend)**
 - Pengguna dapat mengklik tombol "Unggah Foto ke AI" di halaman Editor.
-- Frontend mengirim foto melalui request POST `FormData` ke API eksternal `backend` (misal: `http://localhost:4000/api/remove-bg`).
+- Frontend mengirim foto melalui request POST `FormData` dengan header autentikasi `x-api-key` ke API eksternal `backend` (misal: `http://localhost:4000/api/remove-bg`).
 - Server `backend` menggunakan model ML *transformers.js* (`briaai/RMBG-1.4`) dan `sharp` untuk menghapus *background* tanpa membebani HP/PC pengguna.
 - Server mengembalikan gambar PNG transparan.
 - Frontend merender gambar tersebut sebagai stiker (Tipe: `image`) di kanvas. Stiker ini bisa diputar, diperbesar, dan digeser.
@@ -40,8 +43,9 @@ graph TD
    - Tersedia opsi untuk mengulang satu foto tertentu atau semuanya.
 6. **Editor:**
    - User dapat melakukan drag (geser), zoom, rotate, dan flip untuk masing-masing foto agar pas dengan slot template.
+   - User dapat menerapkan filter visual kustom (B&W, Sepia, Brutal) pada seluruh foto.
 7. **Preview:**
    - Hasil akhir ditampilkan dengan frame/overlay template secara real-time.
-8. **Download:**
-   - Render ulang canvas dengan resolusi penuh (300 DPI).
-   - Unduh ke perangkat pengguna.
+8. **Download Result:**
+   - Render gabungan HTML (foto + template + stiker) menjadi gambar resolusi tinggi PNG.
+   - Tampilkan Modal QR Code untuk mengunggah gambar sementara ke backend agar bisa diunduh via HP.

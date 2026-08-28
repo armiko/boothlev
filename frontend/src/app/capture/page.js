@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { Camera, RefreshCw, ArrowRight } from "lucide-react";
+import { Camera, RefreshCw, ArrowRight, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { templates } from "@/lib/templates";
 
@@ -20,6 +20,8 @@ function CapturePageContent() {
   const [isFlash, setIsFlash] = useState(false);
   const [currentSlot, setCurrentSlot] = useState(1);
   const [sessionDone, setSessionDone] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
+  const bgmRef = useRef(null);
 
   // Setup Camera
   useEffect(() => {
@@ -40,12 +42,24 @@ function CapturePageContent() {
     }
     initCamera();
 
+    bgmRef.current = new Audio("/arcade-bgm.wav");
+    bgmRef.current.loop = true;
+
     return () => {
       if (stream) {
         stream.getTracks().forEach(track => track.stop());
       }
+      if (bgmRef.current) {
+        bgmRef.current.pause();
+      }
     };
   }, []);
+
+  useEffect(() => {
+    if (bgmRef.current) {
+      bgmRef.current.muted = isMuted;
+    }
+  }, [isMuted]);
 
   const capturePhoto = () => {
     if (!videoRef.current) return;
@@ -64,12 +78,19 @@ function CapturePageContent() {
   };
 
   const startSession = () => {
+    if (bgmRef.current) {
+      bgmRef.current.play().catch(e => console.log("Audio play prevented:", e));
+    }
     takePhotoSequence(currentSlot);
   };
 
   const takePhotoSequence = (slotIndex) => {
     if (slotIndex > template.slots) {
       setSessionDone(true);
+      if (bgmRef.current) {
+        bgmRef.current.pause();
+        bgmRef.current.currentTime = 0;
+      }
       return;
     }
 
@@ -134,8 +155,17 @@ function CapturePageContent() {
        
        <div className="w-full max-w-3xl flex items-center justify-between mb-4">
           <Link href="/templates" className="font-archivo uppercase text-sm hover:underline">← Batal</Link>
-          <div className="font-mono text-sm font-bold bg-white brutal-border px-3 py-1 brutal-shadow-sm">
-            FOTO {currentSlot} / {template.slots}
+          <div className="flex gap-4">
+            <button 
+              onClick={() => setIsMuted(!isMuted)} 
+              className="bg-white brutal-border brutal-shadow-sm px-2 flex items-center justify-center hover:bg-gray-100 transition-colors"
+              title={isMuted ? "Unmute BGM" : "Mute BGM"}
+            >
+              {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+            </button>
+            <div className="font-mono text-sm font-bold bg-white brutal-border px-3 py-1 brutal-shadow-sm flex items-center">
+              FOTO {currentSlot} / {template.slots}
+            </div>
           </div>
        </div>
 

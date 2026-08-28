@@ -7,10 +7,10 @@ import { ArrowRight, ExternalLink } from "lucide-react";
 const ads = [
   {
     id: 1,
-    title: "Butuh AI Gateway?",
-    desc: "Satu API Key untuk akses ke puluhan model AI (OpenAI, Anthropic, Gemini) anti ribet.",
-    link: "https://labs.dahono.com",
-    label: "labs.dahono.com",
+    title: "Butuh Infrastruktur AI & Cloud?",
+    desc: "Infrastruktur AI End-to-End. Dari akses API model unggulan, agen virtual pribadi, hingga canvas visual untuk merancang alur kerja AI tingkat lanjut.",
+    link: "https://router.dahono.com",
+    label: "router.dahono.com",
     bgColor: "bg-[#FF5757]", // vibrant red
   },
   {

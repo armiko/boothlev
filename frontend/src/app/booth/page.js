@@ -23,6 +23,8 @@ function BoothPageContent() {
   const [mode, setMode] = useState("CAMERA"); // 'CAMERA' | 'REVIEW'
   const [countdown, setCountdown] = useState(null);
   const [isFlashing, setIsFlashing] = useState(false);
+  const isMuted = useStore((state) => state.isMuted);
+  const shutterRef = useRef(null);
   
   // Local state before saving to global store
   const [localPhotos, setLocalPhotos] = useState([]);
@@ -35,8 +37,19 @@ function BoothPageContent() {
     }
 
     startCamera();
-    return () => stopCamera();
+    
+    shutterRef.current = new Audio("/shutter.wav");
+
+    return () => {
+      stopCamera();
+    };
   }, [template, router]);
+
+  useEffect(() => {
+    if (shutterRef.current) {
+      shutterRef.current.muted = isMuted;
+    }
+  }, [isMuted]);
 
   const startCamera = async () => {
     try {
@@ -49,6 +62,7 @@ function BoothPageContent() {
       }
       streamRef.current = stream;
       setHasPermission(true);
+      setError("");
     } catch (err) {
       setError("Gagal mengakses kamera. Pastikan kamu sudah memberikan izin.");
     }
@@ -62,6 +76,7 @@ function BoothPageContent() {
 
   const startSequence = () => {
     if (localPhotos.length >= template.slots) return;
+    
     runCountdown();
   };
 
@@ -83,6 +98,11 @@ function BoothPageContent() {
 
   const takePhoto = () => {
     if (!videoRef.current || !canvasRef.current) return;
+    
+    if (shutterRef.current) {
+      shutterRef.current.currentTime = 0;
+      shutterRef.current.play().catch(e => console.log("Shutter play prevented:", e));
+    }
     
     // Flash effect
     setIsFlashing(true);
