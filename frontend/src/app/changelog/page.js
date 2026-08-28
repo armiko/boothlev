@@ -23,7 +23,7 @@ export default function ChangelogPage() {
               <li><strong>Filter Visual:</strong> Tambahan filter warna (B&W, Sepia, Brutal) untuk kustomisasi hasil foto.</li>
               <li><strong>QR Code Sharing:</strong> Dukungan berbagi file instan melalui pindaian QR Code (offline-first). Foto akan otomatis dihapus dalam 1 hari.</li>
               <li><strong>Suara Shutter:</strong> Efek suara jepretan kamera ditambahkan ke mode Photobooth.</li>
-              <li><strong>Keamanan Lanjutan:</strong> Penambahan Autentikasi API Key (`x-api-key`) global, perlindungan Rate Limiting (anti spam), dan penggunaan `crypto.randomBytes(8)` untuk URL *share* yang aman dan mustahil ditebak.</li>
+              <li><strong>Keamanan Lanjutan:</strong> Penambahan Autentikasi API Key (x-api-key) global, perlindungan Rate Limiting (anti spam), dan penggunaan crypto.randomBytes(8) untuk URL share yang aman dan mustahil ditebak.</li>
             </ul>
           </section>
 
