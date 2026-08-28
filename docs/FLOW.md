@@ -2,20 +2,20 @@
 
 ```mermaid
 graph TD
-    A[Landing Page] --> B[Pilih Template]
-    B --> C[Pilih Sumber Foto]
+    A[Landing Page] --> B[Choose Template]
+    B --> C[Choose Photo Source]
     
-    C -->|Upload dari Galeri| E[Editor Sederhana]
-    C -->|Gunakan Kamera| D[Mode Photobooth]
+    C -->|Upload from Gallery| E[Simple Editor]
+    C -->|Use Camera| D[Photobooth Mode]
     
-    D --> D1[Ambil Foto 1: 3..2..1.. Flash!]
-    D1 --> D2[Ambil Foto 2: 3..2..1.. Flash!]
-    D2 --> D3[Review Foto]
+    D --> D1[Capture Photo 1: 3..2..1.. Flash!]
+    D1 --> D2[Capture Photo 2: 3..2..1.. Flash!]
+    D2 --> D3[Review Photos]
     
     D3 -->|Retake| D
-    D3 -->|Lanjut| E
+    D3 -->|Continue| E
     
-    E --> F[Preview Real-time & CSS Filters]
+    E --> F[Real-time Preview & CSS Filters]
     F --> G[Download High-Res PNG]
     F --> I[QR Code Sharing]
     
@@ -24,28 +24,28 @@ graph TD
 
 ## Detailed Steps
 
-1. **Pilih Template:** User melihat daftar template beserta detail jumlah slot foto.
-2. **Pilih Sumber Foto:**
-   - **Upload:** User memilih file dari device.
-   - **Kamera:** Meminta izin akses kamera via WebRTC.
-3. **Mode Photobooth (Kamera):**
-   - Pengalaman layaknya photobooth asli dengan iringan musik 8-bit arcade.
-   - Timer otomatis (3s) untuk setiap frame.
-   - Animasi flash dan suara shutter untuk setiap pengambilan.
+1. **Choose Template:** User views the list of templates along with the number of photo slots.
+2. **Choose Photo Source:**
+   - **Upload:** User selects a file from their device.
+   - **Camera:** Requests camera access permission via WebRTC.
+3. **Photobooth Mode (Camera):**
+   - An authentic photobooth experience accompanied by 8-bit arcade music.
+   - Automatic timer (3s) for each frame.
+   - Flash animation and shutter sound for every capture.
 4. **Custom Waifu Upload & AI Background Removal (Standalone Backend)**
-- Pengguna dapat mengklik tombol "Unggah Foto ke AI" di halaman Editor.
-- Frontend mengirim foto melalui request POST `FormData` dengan header autentikasi `x-api-key` ke API eksternal `backend` (misal: `http://localhost:4000/api/remove-bg`).
-- Server `backend` menggunakan model ML *transformers.js* (`briaai/RMBG-1.4`) dan `sharp` untuk menghapus *background* tanpa membebani HP/PC pengguna.
-- Server mengembalikan gambar PNG transparan.
-- Frontend merender gambar tersebut sebagai stiker (Tipe: `image`) di kanvas. Stiker ini bisa diputar, diperbesar, dan digeser.
-5. **Review Foto:**
-   - User melihat hasil jepretan.
-   - Tersedia opsi untuk mengulang satu foto tertentu atau semuanya.
+   - User can click the "Upload Photo to AI" button on the Editor page.
+   - Frontend sends the photo via a `FormData` POST request with an `x-api-key` authentication header to the external `backend` API (e.g., `http://localhost:4000/api/remove-bg`).
+   - The `backend` server uses the *transformers.js* ML model (`briaai/RMBG-1.4`) and `sharp` to remove the background without overloading the user's device.
+   - The server returns a transparent PNG image.
+   - Frontend renders the image as a sticker (Type: `image`) on the canvas. This sticker can be rotated, resized, and moved.
+5. **Review Photos:**
+   - User views the captured photos.
+   - Options available to retake a specific photo or retake all.
 6. **Editor:**
-   - User dapat melakukan drag (geser), zoom, rotate, dan flip untuk masing-masing foto agar pas dengan slot template.
-   - User dapat menerapkan filter visual kustom (B&W, Sepia, Brutal) pada seluruh foto.
+   - User can drag, zoom, rotate, and flip each photo to fit perfectly into the template slots.
+   - User can apply custom visual filters (B&W, Sepia, Brutal) to all photos.
 7. **Preview:**
-   - Hasil akhir ditampilkan dengan frame/overlay template secara real-time.
+   - The final result is displayed with the template frame/overlay in real-time.
 8. **Download Result:**
-   - Render gabungan HTML (foto + template + stiker) menjadi gambar resolusi tinggi PNG.
-   - Tampilkan Modal QR Code untuk mengunggah gambar sementara ke backend agar bisa diunduh via HP.
+   - Renders the combined HTML (photos + template + stickers) into a high-resolution PNG image.
+   - Displays a QR Code Modal to temporarily upload the image to the backend so it can be downloaded via a mobile phone.

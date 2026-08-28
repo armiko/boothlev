@@ -1,8 +1,17 @@
 # Product Requirements Document (PRD): Boothlev V2.0
 
 ## Overview
-Boothlev is a web application that brings the authentic photobooth experience to users' devices. The core editor and image rendering run fully client-side for maximum privacy and performance, while a standalone, self-hosted backend handles advanced AI tasks- ✨ **Self-Hosted AI Background Removal**: Upload custom images, and the standalone `backend` will remove the background using *transformers.js* (No external API Keys needed, but the backend itself requires a custom `x-api-key` header for access).
-- 🖌️ **Interactive Manual Masking**: A powerful built-in mask editor allows you to manually refine the AI background removal by painting parts to keep or remove.sses the image on a self-hosted backend.
+Boothlev is a web application that brings the authentic photobooth experience to users' devices. The core editor and image rendering run fully client-side for maximum privacy and performance, while a standalone, self-hosted backend handles advanced AI tasks.
+
+## Security & Privacy
+- **Privacy-First Processing:** 
+  - All standard photo editing happens on the client via Canvas API.
+  - Standalone backend only handles specific computationally heavy AI processing using the `transformers.js` Node API.
+  - Image generated for QR Code Sharing is temporarily stored in-memory (`Map()`), preventing file-system path traversal exploits.
+- **Enterprise Grade Security:**
+  - Share ID links are generated using `crypto.randomBytes(8)` to prevent ID guessing.
+  - Global API Key authentication via `x-api-key` header to protect the AI backend from unauthorized usage.
+  - Rate Limiting implemented (max 60 req/min per IP) to prevent brute force and DOS attacks.
 
 ## Target Audience
 Users who want a quick, easy, and privacy-friendly way to create photobooth-style collages without installing an app. Photos are kept local on the device, except when explicitly using the AI Background Removal feature which securely processes the image on a self-hosted backend.
@@ -43,7 +52,7 @@ Users who want a quick, easy, and privacy-friendly way to create photobooth-styl
 6. **Export & Download / Share**
    - High-fidelity export using `html-to-image`.
    - Resolution choices: 3x scaled rendering for print-ready quality.
-   - **QR Code Local Sharing:** Export image to a backend endpoint and display a QR code so users can scan and download directly to their phones (offline-first sharing). Gambar di server akan otomatis terhapus dalam waktu 1 Hari.
+   - **QR Code Local Sharing:** Export image to a backend endpoint and display a QR code so users can scan and download directly to their phones (offline-first sharing). Gambar di server akan otomatis terhapus dalam waktu 1 Hari. URL yang dihasilkan menggunakan *Cryptographically Secure ID* dan diamankan dari eksploitasi dengan sistem pembatasan *Rate Limiting*.
 
 ## Non-Functional Requirements
 - **Responsive:** Must be comfortable to use on mobile phones.

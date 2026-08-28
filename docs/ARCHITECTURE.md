@@ -1,7 +1,9 @@
 # Architecture & Directory Structure
 
-## Arsitektur Utama
-Aplikasi ini pada dasarnya dirancang sebagai **Frontend (Next.js)** yang meng-handle UI dan editor gambar di sisi klien untuk privasi maksimal, ditambah dengan **AI Backend (Node.js)** terpisah untuk memproses penghapusan latar belakang gambar menggunakan Machine Learning secara on-premise/self-hosted.
+# Architecture & Directory Structure
+
+## Core Architecture
+This application is primarily designed as a **Frontend (Next.js)** that handles the UI and image editor on the client side for maximum privacy, coupled with a separate **AI Backend (Node.js)** to process image background removal using Machine Learning entirely on-premise/self-hosted.
 
 ## Technology Stack
 
@@ -12,7 +14,7 @@ Aplikasi ini pada dasarnya dirancang sebagai **Frontend (Next.js)** yang meng-ha
 - **Deployment**: Static Export (`output: "export"`) optimized for Nginx/Vercel
 - **AI Backend API**: Node.js + Express + `transformers.js` (Standalone at `backend`)
 
-1. **Camera Feed:** Menggunakan `navigator.mediaDevices.getUserMedia()` terintegrasi di halaman `/booth`.
-2. **Editor & Preview:** Menggunakan DOM + CSS Scale dinamis untuk preview cepat. Fitur Drag-and-Drop native HTML5 digunakan untuk swap posisi foto antar slot.
-3. **Stickers & Decor:** SVG Text Overlay digunakan untuk memastikan resolusi emoji tetap tajam (vector) dan ter-skala dengan baik, baik di tampilan editor maupun hasil akhir cetak.
-4. **Auto Save:** Menyimpan Base64/DataURL foto ke dalam `localStorage` via Zustand middleware sehingga tidak hilang saat reload. Export ditangani client-side sepenuhnya via library `html-to-image` lalu otomatis di-download.
+1. **Camera Feed:** Uses `navigator.mediaDevices.getUserMedia()` integrated directly into the `/booth` page.
+2. **Editor & Preview:** Utilizes the DOM and dynamic CSS Scale for rapid previews. Native HTML5 Drag-and-Drop features are used for swapping photo positions between slots.
+3. **Stickers & Decor:** SVG Text Overlays are used to ensure emojis remain sharp (vector) and scale perfectly, both in the editor view and the final printed result.
+4. **Auto Save:** Saves Base64/DataURL images into `localStorage` via Zustand middleware, ensuring progress isn't lost upon page reload. Exports are handled entirely client-side via the `html-to-image` library and then automatically downloaded.

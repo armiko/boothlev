@@ -1,7 +1,10 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import multer from 'multer';
 import sharp from 'sharp';
+import crypto from 'crypto';
+import rateLimit from 'express-rate-limit';
 import { pipeline, env, RawImage } from '@huggingface/transformers';
 
 const app = express();
@@ -21,12 +24,22 @@ const authMiddleware = (req, res, next) => {
   next();
 };
 
-app.post('/api/share', authMiddleware, (req, res) => {
+// Rate Limiter for sharing endpoints (prevents brute-force ID guessing)
+const shareLimiter = rateLimit({
+  windowMs: 1 * 60 * 1000, // 1 minute
+  max: 60, // Limit each IP to 60 requests per minute
+  message: { error: 'Too many requests from this IP, please try again after a minute' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+app.post('/api/share', shareLimiter, authMiddleware, (req, res) => {
   try {
     const { image } = req.body;
     if (!image) return res.status(400).json({ error: 'No image provided' });
     
-    const id = Math.random().toString(36).substring(2, 10);
+    // Cryptographically secure random ID (16 chars long)
+    const id = crypto.randomBytes(8).toString('hex');
     sharedImages.set(id, { image, createdAt: Date.now() });
     
     setTimeout(() => {
@@ -39,7 +52,7 @@ app.post('/api/share', authMiddleware, (req, res) => {
   }
 });
 
-app.get('/api/share/:id', (req, res) => {
+app.get('/api/share/:id', shareLimiter, (req, res) => {
   const data = sharedImages.get(req.params.id);
   if (!data) return res.status(404).send('Not found or expired');
   

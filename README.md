@@ -11,6 +11,7 @@ Built with **Next.js**, **Zustand**, and **TailwindCSS**.
 - 🎶 **Global 8-bit BGM** relaxing Mario-style music across the app
 - 🎞️ **Visual Filters** Add B&W, Sepia, and Brutal filters to your photos
 - 📱 **QR Code Sharing** Easily share your collages to mobile devices via QR (Photos automatically deleted from server after 1 day)
+- 🔒 **Enterprise-Grade Security** API endpoints are protected by global `x-api-key` header authentication, rate limiting (anti-spam), and use `crypto.randomBytes(8)` for unguessable share IDs.
 - 🧩 **Templates** with automatic resizing and layout positioning
 - 🪄 **Drag-and-Drop Editor**: Rearrange photos within slots
 - ✨ **Self-Hosted AI Background Removal**: Upload custom images, and the standalone `backend` will remove the background using *transformers.js* (No external API Keys needed!).
@@ -82,19 +83,19 @@ Boothlev utilizes a **Neo-Brutalism** design language inspired by modern, playfu
 
 ## 📝 Changelog
 
-### v2.0 - The Interactivity Update (Agustus 2026)
-- **Musik 8-bit Global:** BGM bergaya Mario yang santai kini menemani di seluruh halaman.
-- **Filter Visual:** Tambahan filter warna (B&W, Sepia, Brutal) untuk kustomisasi hasil foto.
-- **QR Code Sharing:** Dukungan berbagi file instan melalui pindaian QR Code (offline-first).
-- **Suara Shutter:** Efek suara jepretan kamera ditambahkan ke mode Photobooth.
-- **Keamanan API:** Autentikasi API Key (x-api-key) untuk mencegah penyalahgunaan server AI.
+### v2.0 - The Interactivity Update (August 2026)
+- **Global 8-bit Music:** Relaxing Mario-style BGM now plays across all pages.
+- **Visual Filters:** Added color filters (B&W, Sepia, Brutal) for photo customization.
+- **QR Code Sharing:** Support for instant file sharing via QR Code scanning (offline-first).
+- **Shutter Sound:** Camera shutter sound effects added to Photobooth mode.
+- **API Security:** API Key (`x-api-key`) authentication to prevent AI server abuse.
 
-### v1.0 - Initial Beta (Juli 2026)
-- Rilis perdana Boothlev.
-- Dukungan pengambilan foto dengan WebRTC.
-- Editor sederhana dengan dukungan Drag & Drop.
-- Integrasi penghapusan latar belakang AI.
-- Ekspor gambar beresolusi tinggi.
+### v1.0 - Initial Beta (July 2026)
+- Initial release of Boothlev.
+- Support for capturing photos using WebRTC.
+- Simple editor with Drag & Drop support.
+- Integration of AI background removal.
+- High-resolution image export.
 
 ---
 
