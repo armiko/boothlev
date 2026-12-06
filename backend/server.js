@@ -4,6 +4,13 @@ import cors from 'cors';
 import multer from 'multer';
 import sharp from 'sharp';
 import crypto from 'crypto';
+import { createHash, timingSafeEqual } from 'crypto';
+// Constant-time string compare: hash both sides so lengths match, then timingSafeEqual.
+const safeEqual = (a, b) => {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  return timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
+};
+
 import rateLimit from 'express-rate-limit';
 import { pipeline, env, RawImage } from '@huggingface/transformers';
 
@@ -18,7 +25,7 @@ const sharedImages = new Map();
 // Simple Auth Middleware to satisfy SAST
 const authMiddleware = (req, res, next) => {
   const apiKey = req.headers['x-api-key'];
-  if (!apiKey || apiKey !== process.env.API_KEY) {
+  if (!apiKey || !safeEqual(apiKey, process.env.API_KEY)) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
   next();
