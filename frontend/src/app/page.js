@@ -9,9 +9,9 @@ export default function Home() {
   return (
     <>
       <section className="bg-primary border-b-[3px] border-ink overflow-hidden">
-        <div className="max-w-[1376px] mx-auto px-4 md:px-8 grid md:grid-cols-[1.25fr_1fr] gap-x-12 md:h-[calc(100dvh-64px)] md:min-h-[560px] md:max-h-[860px]">
+        <div className="max-w-[1376px] mx-auto px-4 md:px-8 grid md:grid-cols-[1.25fr_1fr] gap-x-12 md:min-h-[min(calc(100dvh-64px),860px)]">
           <div className="flex flex-col justify-center pt-12 pb-10 md:py-12">
-            <h1 className="display text-[clamp(3rem,7.4vw,6rem)]">Studio foto di browser lo.</h1>
+            <h1 className="display text-[clamp(3rem,7.4vw,6rem)] md:text-[clamp(3rem,min(7.4vw,13.5vh),6rem)]">Studio foto di browser lo.</h1>
             <p className="mt-6 text-lg md:text-xl font-medium max-w-[44ch]">Jepret pakai kamera, pilih pose terbaik, hias, lalu bawa pulang fotonya: download, cetak, atau kirim ke HP.</p>
             <div className="mt-9 flex flex-wrap gap-4">
               <Button size="lg" variant="danger" href="/templates"><Camera className="w-6 h-6" />Mulai foto</Button>

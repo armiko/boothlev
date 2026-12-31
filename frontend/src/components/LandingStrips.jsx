@@ -15,11 +15,14 @@ const make = (id, offset, look) => {
 export function HeroStrip() {
   const { t, doc } = useMemo(() => make("strip-4-slim", 0, { bg: "#FFFFFF", caption: "Hari ini!", captionFont: "marker" }), []);
   return (
-    <div className="relative max-md:h-[420px] flex flex-col items-center">
-      <div aria-hidden="true" className="relative z-10 bg-ink w-[118%] max-w-[560px] h-9 md:h-12 shrink-0" />
-      <div className="flex-1 min-h-0 overflow-hidden px-8">
-        <div className="feed">
-          <StripCanvas t={t} doc={doc} label="Contoh photostrip empat pose" className="w-[270px] md:w-[clamp(250px,24vw,330px)] shadow-[0_10px_28px_rgb(0_0_0/0.3)]" />
+    // Di layar lebar strip tidak ikut menentukan tinggi hero, supaya teks dan tombol tidak terpotong.
+    <div className="relative max-md:h-[420px]">
+      <div className="h-full md:absolute md:inset-0 flex flex-col items-center">
+        <div aria-hidden="true" className="relative z-10 bg-ink w-[118%] max-w-[560px] h-9 md:h-12 shrink-0" />
+        <div className="flex-1 min-h-0 overflow-hidden px-8">
+          <div className="feed">
+            <StripCanvas t={t} doc={doc} label="Contoh photostrip empat pose" className="w-[270px] md:w-[clamp(250px,24vw,330px)] shadow-[0_10px_28px_rgb(0_0_0/0.3)]" />
+          </div>
         </div>
       </div>
     </div>
