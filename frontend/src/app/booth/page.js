@@ -1,270 +1,176 @@
 "use client";
-
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Camera, RefreshCw, Check, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, RefreshCw } from "lucide-react";
+import ShootStage from "@/components/booth/ShootStage";
+import FitStrip from "@/components/FitStrip";
 import { Button } from "@/components/ui/Button";
-import { templates } from "@/lib/templates";
-import { useStore } from "@/store/useStore";
+import SoundToggle from "@/components/ui/SoundToggle";
+import { fileToPhoto } from "@/lib/output";
+import { useHydrated } from "@/lib/hooks";
+import { getTemplate } from "@/lib/templates";
+import { blankDoc, placeShots, useStore } from "@/store/useStore";
 
-function BoothPageContent() {
+// Jepretan lama tidak dimunculkan lagi, apalagi di perangkat yang dipakai bergantian.
+const PICK_TTL = 60 * 60 * 1000;
+const resumePick = (t) => {
+  const { pick } = useStore.getState();
+  return pick && pick.templateId === t?.id && Date.now() - pick.at < PICK_TTL ? pick : null;
+};
+
+function Booth() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const templateId = searchParams.get("template");
-  const template = templates.find((t) => t.id === templateId);
-
-  const videoRef = useRef(null);
-  const canvasRef = useRef(null);
-  const streamRef = useRef(null);
-
-  const [hasPermission, setHasPermission] = useState(false);
+  const t = getTemplate(useSearchParams().get("template"));
+  const setPick = useStore((s) => s.setPick);
+  const [resumed] = useState(() => resumePick(t));
+  const extra = useStore((s) => s.booth.extra);
+  const setBooth = useStore((s) => s.setBooth);
+  const startDoc = useStore((s) => s.startDoc);
+  const [shots, setShots] = useState(resumed?.shots ?? null);
+  const [picked, setPicked] = useState(resumed?.picked ?? []);
+  const [retake, setRetake] = useState(null);
+  const [filter, setFilter] = useState(resumed?.filter ?? "normal");
   const [error, setError] = useState("");
-  const [mode, setMode] = useState("CAMERA"); // 'CAMERA' | 'REVIEW'
-  const [countdown, setCountdown] = useState(null);
-  const [isFlashing, setIsFlashing] = useState(false);
-  const isMuted = useStore((state) => state.isMuted);
-  const shutterRef = useRef(null);
-  
-  // Local state before saving to global store
-  const [localPhotos, setLocalPhotos] = useState([]);
-  const setGlobalPhotos = useStore((state) => state.setPhotos);
+  const fileRef = useRef(null);
 
   useEffect(() => {
-    if (!template) {
-      router.push("/templates");
-      return;
-    }
-
-    startCamera();
-    
-    shutterRef.current = new Audio("/shutter.wav");
-
-    return () => {
-      stopCamera();
-    };
-  }, [template, router]);
+    if (!t) router.replace("/templates");
+  }, [t, router]);
 
   useEffect(() => {
-    if (shutterRef.current) {
-      shutterRef.current.muted = isMuted;
-    }
-  }, [isMuted]);
+    setPick(shots && { templateId: t.id, shots, picked, filter });
+  }, [setPick, t, shots, picked, filter]);
 
-  const startCamera = async () => {
+  const look = useMemo(() => t && blankDoc(t), [t]);
+  const pickDoc = useMemo(() => shots && { ...look, filter, shots, placements: placeShots(t, picked) }, [look, shots, picked, filter, t]);
+
+  if (!t) return <div className="h-dvh bg-accent" />;
+
+  const finish = (list, ids) => {
+    startDoc(t.id, { shots: list, placements: placeShots(t, ids), filter });
+    setPick(null);
+    router.push("/editor");
+  };
+
+  const upload = async (e) => {
+    const files = [...e.target.files];
+    e.target.value = "";
+    if (!files.length) return;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: false,
-      });
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-      }
-      streamRef.current = stream;
-      setHasPermission(true);
-      setError("");
+      const list = await Promise.all(files.map((f) => fileToPhoto(f)));
+      finish(list, list.map((s) => s.id));
     } catch (err) {
-      setError("Gagal mengakses kamera. Pastikan kamu sudah memberikan izin.");
+      setError(err.message);
     }
   };
 
-  const stopCamera = () => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
+  const onDone = (taken) => {
+    if (retake) {
+      const fresh = taken[0];
+      setShots(shots.map((s) => (s.id === retake ? fresh : s)));
+      setPicked(picked.map((id) => (id === retake ? fresh.id : id)));
+      setRetake(null);
+    } else {
+      setShots(taken);
+      setPicked(taken.slice(0, t.slots).map((s) => s.id));
     }
   };
 
-  const startSequence = () => {
-    if (localPhotos.length >= template.slots) return;
-    
-    runCountdown();
+  const toggle = (id) => {
+    if (picked.includes(id)) return setPicked(picked.map((p) => (p === id ? null : p)));
+    const free = picked.indexOf(null);
+    if (free >= 0) setPicked(picked.map((p, i) => (i === free ? id : p)));
   };
 
-  const runCountdown = () => {
-    let count = 3;
-    setCountdown(count);
-    
-    const interval = setInterval(() => {
-      count -= 1;
-      if (count > 0) {
-        setCountdown(count);
-      } else {
-        clearInterval(interval);
-        setCountdown(null);
-        takePhoto();
-      }
-    }, 1000);
-  };
+  if (!shots || retake) {
+    const total = retake ? 1 : t.slots + extra;
+    const slotIndex = retake ? Math.max(0, picked.indexOf(retake)) : null;
+    return (
+      <>
+        <ShootStage
+          key={retake || "all"}
+          t={t}
+          look={look}
+          total={total}
+          slotOf={retake ? () => slotIndex : undefined}
+          filter={filter}
+          onFilter={setFilter}
+          onDone={onDone}
+          onUpload={() => fileRef.current.click()}
+          autoStart={!!retake}
+          header={
+            <header className="shrink-0 flex items-center gap-3 px-4 md:px-8 h-16 font-bold">
+              {retake ? (
+                <button onClick={() => setRetake(null)} className="inline-flex items-center gap-2 h-11"><ArrowLeft className="w-5 h-5" />Batal ulang</button>
+              ) : (
+                <Link href="/templates" className="inline-flex items-center gap-2 h-11"><ArrowLeft className="w-5 h-5" />Template</Link>
+              )}
+              <p className={`mx-auto truncate ${retake ? "" : "max-sm:invisible"}`}>{retake ? "Ulang satu foto" : t.name}</p>
+              {!retake && (
+                <label className="inline-flex items-center gap-1">
+                  <span className="sr-only">Jumlah jepretan</span>
+                  <select value={extra} onChange={(e) => setBooth({ extra: +e.target.value })} className="edge bg-white text-ink h-11 px-2 font-bold">
+                    {[0, 2, 4].map((n) => <option key={n} value={n}>{t.slots + n} jepretan</option>)}
+                  </select>
+                </label>
+              )}
+              <SoundToggle />
+            </header>
+          }
+        />
+        {error && <p role="alert" className="fixed top-4 inset-x-4 mx-auto max-w-md bg-danger text-ink edge p-4 font-bold z-50">{error}</p>}
+        <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={upload} />
+      </>
+    );
+  }
 
-  const takePhoto = () => {
-    if (!videoRef.current || !canvasRef.current) return;
-    
-    if (shutterRef.current) {
-      shutterRef.current.currentTime = 0;
-      shutterRef.current.play().catch(e => console.log("Shutter play prevented:", e));
-    }
-    
-    // Flash effect
-    setIsFlashing(true);
-    setTimeout(() => setIsFlashing(false), 200);
-
-    const video = videoRef.current;
-    const canvas = canvasRef.current;
-    
-    // Set canvas to video actual dimensions
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    
-    const ctx = canvas.getContext("2d");
-    
-    // If it's a front camera, we should probably un-mirror the saved image since the video preview is mirrored via CSS.
-    // To match reality, we flip horizontally when drawing to canvas.
-    ctx.translate(canvas.width, 0);
-    ctx.scale(-1, 1);
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
-    
-    setLocalPhotos((prev) => {
-      const updated = [...prev, dataUrl];
-      
-      if (updated.length < template.slots) {
-        // Wait 1.5s then start next photo
-        setTimeout(() => runCountdown(), 1500);
-      } else {
-        // All photos taken, go to review
-        setTimeout(() => setMode("REVIEW"), 1000);
-      }
-      return updated;
-    });
-  };
-
-  const retakeAll = () => {
-    setLocalPhotos([]);
-    setMode("CAMERA");
-  };
-
-  const proceedToEditor = () => {
-    setGlobalPhotos(localPhotos);
-    stopCamera();
-    router.push(`/editor?template=${templateId}`);
-  };
-
-  if (!template) return null;
-
+  const left = picked.filter((p) => p === null).length;
   return (
-    <div className="min-h-[100dvh] bg-gray-100 p-4 md:p-8 flex flex-col">
-      <nav className="mb-6 flex justify-between items-center">
-        <Link href="/templates" className="font-archivo text-xl hover:underline decoration-4">
-          ← Kembali
-        </Link>
-        <div className="font-archivo text-xl uppercase tracking-tighter">
-          BOOTHLEV
+    <div className="min-h-dvh bg-secondary flex flex-col md:flex-row">
+      <section className="flex-1 p-4 md:p-10">
+        <h1 className="display text-4xl md:text-6xl mt-4">Pilih {t.slots > 1 ? `${t.slots} foto` : "foto"} terbaik</h1>
+        <p className="mt-3 mb-8 font-medium text-lg max-w-[52ch]">Ketuk foto untuk memasukkan atau mengeluarkannya. Angka menunjukkan urutan di frame.</p>
+        <ul className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+          {shots.map((s, i) => {
+            const n = picked.indexOf(s.id);
+            return (
+              <li key={s.id} className="relative">
+                <button onClick={() => toggle(s.id)} disabled={n < 0 && !left} aria-pressed={n >= 0} aria-label={`Foto ${i + 1}${n >= 0 ? `, urutan ${n + 1}` : ""}`} className={`edge block w-full bg-white transition-[box-shadow,opacity] ${n >= 0 ? "shadow-hard" : "opacity-55 hover:opacity-90 disabled:hover:opacity-55"}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={s.src} alt="" className="w-full aspect-[4/3] object-cover" />
+                  {n >= 0 && <span className="absolute top-0 left-0 bg-primary border-r-[3px] border-b-[3px] border-t-[3px] border-l-[3px] border-ink w-12 h-12 grid place-items-center display text-2xl">{n + 1}</span>}
+                </button>
+                <button onClick={() => setRetake(s.id)} aria-label={`Ulang foto ${i + 1}`} className="chip absolute bottom-0 right-0 px-3"><RefreshCw className="w-4 h-4" />Ulang</button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+      <aside className="md:w-[380px] md:h-dvh md:sticky md:top-0 bg-white border-t-[3px] md:border-t-0 md:border-l-[3px] border-ink p-6 flex flex-col gap-6">
+        <div className="hidden md:block flex-1 min-h-0">
+          <FitStrip t={t} doc={pickDoc} className="edge" />
         </div>
-      </nav>
-
-      {error ? (
-        <div className="flex-1 flex flex-col items-center justify-center">
-          <div className="bg-red-200 border-4 border-black p-6 shadow-[8px_8px_0_#111111] max-w-md text-center">
-            <h2 className="font-archivo text-2xl mb-4">KAMERA DITOLAK</h2>
-            <p className="font-medium text-red-900 mb-6">{error}</p>
-            <Button onClick={startCamera} className="w-full">COBA LAGI</Button>
-          </div>
+        <div className="flex md:flex-col gap-4">
+          <Button variant="outline" onClick={() => { setShots(null); setPicked([]); }} className="max-md:px-4"><RefreshCw className="w-5 h-5" />Ulang semua</Button>
+          <Button size="lg" className="flex-1 md:flex-none max-md:h-13 max-md:px-3" disabled={left > 0} onClick={() => finish(shots, picked)}>
+            {left ? `Pilih ${left} lagi` : <>Hias foto<ArrowRight className="w-5 h-5" /></>}
+          </Button>
         </div>
-      ) : mode === "CAMERA" ? (
-        <div className="flex-1 flex flex-col items-center max-w-4xl mx-auto w-full">
-          <div className="mb-4 flex items-center justify-between w-full">
-            <div className="bg-primary text-black font-black uppercase px-4 py-2 brutal-border text-sm">
-              Foto {localPhotos.length} / {template.slots}
-            </div>
-            <div className="bg-white text-black font-black uppercase px-4 py-2 brutal-border text-sm">
-              {template.name}
-            </div>
-          </div>
-
-          <div className="relative w-full aspect-[3/4] md:aspect-video bg-black brutal-border brutal-shadow overflow-hidden mb-8">
-            {/* Camera feed */}
-            <video 
-              ref={videoRef}
-              autoPlay 
-              playsInline 
-              muted 
-              className="absolute inset-0 w-full h-full object-cover scale-x-[-1]"
-            />
-            <canvas ref={canvasRef} className="hidden" />
-
-            {/* Countdown overlay */}
-            {countdown !== null && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/20 z-10">
-                <span className="text-white font-archivo text-9xl drop-shadow-md animate-ping">
-                  {countdown}
-                </span>
-              </div>
-            )}
-
-            {/* Flash overlay */}
-            {isFlashing && (
-              <div className="absolute inset-0 bg-white z-20 opacity-100 transition-opacity duration-100"></div>
-            )}
-          </div>
-
-          {!countdown && localPhotos.length < template.slots && (
-            <Button 
-              onClick={startSequence}
-              className="w-full max-w-sm h-16 text-xl bg-accent text-white hover:bg-black group"
-            >
-              <Camera className="mr-3 w-6 h-6 group-hover:scale-110 transition-transform" />
-              {localPhotos.length === 0 ? "MULAI FOTO" : "LANJUT FOTO"}
-            </Button>
-          )}
-        </div>
-      ) : (
-        <div className="flex-1 flex flex-col max-w-5xl mx-auto w-full">
-          <h1 className="font-archivo text-4xl uppercase tracking-tighter mb-8 text-center">
-            Review Foto
-          </h1>
-          
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-            {localPhotos.map((src, i) => (
-              <div key={i} className="relative aspect-[3/4] bg-white brutal-border p-2">
-                <div className="absolute top-0 left-0 bg-black text-white px-2 py-1 text-xs font-bold z-10 m-2">
-                  #{i + 1}
-                </div>
-                <img 
-                  src={src} 
-                  alt={`Foto ${i + 1}`} 
-                  className="w-full h-full object-cover border-2 border-black"
-                />
-              </div>
-            ))}
-          </div>
-
-          <div className="flex flex-col md:flex-row gap-4 justify-center">
-            <Button 
-              onClick={retakeAll} 
-              className="bg-white text-black hover:bg-gray-200 h-14 md:w-64"
-            >
-              <RefreshCw className="mr-2 w-5 h-5" />
-              FOTO ULANG SEMUA
-            </Button>
-            <Button 
-              onClick={proceedToEditor}
-              className="bg-primary text-black hover:bg-[#86efac] h-14 md:w-64"
-            >
-              LANJUT EDITOR
-              <ArrowRight className="ml-2 w-5 h-5" />
-            </Button>
-          </div>
-        </div>
-      )}
+      </aside>
     </div>
   );
 }
 
+// Tunggu sesi tersimpan terbaca dulu, baru booth dibuka.
+function Ready() {
+  return useHydrated() ? <Booth /> : <div className="h-dvh bg-accent" />;
+}
+
 export default function BoothPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-gray-100 flex items-center justify-center font-archivo text-2xl uppercase">Loading...</div>}>
-      <BoothPageContent />
+    <Suspense fallback={<div className="h-dvh bg-accent" />}>
+      <Ready />
     </Suspense>
   );
 }

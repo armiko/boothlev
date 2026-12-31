@@ -1,19 +1,27 @@
+"use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const links = [
+  ["/templates", "Template"],
+  ["/acara", "Mode Acara"],
+  ["/album", "Album"],
+];
 
 export default function Navbar() {
+  const path = usePathname();
   return (
-    <nav className="bg-white brutal-border border-l-0 border-r-0 border-t-0 flex items-center justify-between px-5 md:px-10 h-[70px] sticky top-0 z-[99]">
-      <Link href="/" className="flex items-center gap-3">
-        <div className="w-10 h-10 bg-primary brutal-border brutal-shadow-sm flex items-center justify-center font-archivo text-xl">
-          B
-        </div>
-        <span className="font-archivo text-2xl tracking-tight uppercase">Boothlev</span>
-      </Link>
-      <div className="hidden md:flex items-center gap-6">
-        <span className="bg-secondary text-text-dark brutal-border px-3 py-1 font-black text-xs uppercase tracking-widest brutal-shadow-sm">
-          V2.0
-        </span>
+    <header className="bg-white border-b-[3px] border-ink sticky top-0 z-50">
+      <div className="flex items-center gap-1 sm:gap-2 px-4 md:px-8 h-16">
+        <Link href="/" className="display text-xl sm:text-2xl mr-auto py-2">Boothlev</Link>
+        <nav className="flex items-center text-sm sm:text-base font-bold">
+          {links.map(([href, label]) => (
+            <Link key={href} href={href} aria-current={path.startsWith(href) ? "page" : undefined} className="px-2 sm:px-3 h-11 inline-flex items-center decoration-[3px] underline-offset-[6px] hover:underline aria-[current=page]:underline">
+              {label}
+            </Link>
+          ))}
+        </nav>
       </div>
-    </nav>
+    </header>
   );
 }

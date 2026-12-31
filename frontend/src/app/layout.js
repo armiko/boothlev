@@ -1,44 +1,38 @@
-import { Archivo_Black, Inter, JetBrains_Mono } from "next/font/google";
-import Navbar from "@/components/ui/Navbar";
-import Footer from "@/components/ui/Footer";
-import GlobalAudio from "@/components/GlobalAudio";
+import Chrome from "@/components/Chrome";
 import "./globals.css";
 
-const archivoBlack = Archivo_Black({
-  weight: "400",
-  variable: "--font-archivo-black",
-  subsets: ["latin"],
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  weight: ["400", "700"],
-  subsets: ["latin"],
-  variable: "--font-jetbrains",
-});
-
 export const metadata = {
-  title: "Boothlev | Neo-Brutalist Photobooth",
-  description: "Authentic photobooth experience in your browser",
+  title: "Boothlev | Photobooth di browser lo",
+  description: "Photobooth langsung di browser: jepret, pilih pose terbaik, hias, lalu download, cetak, atau kirim ke HP lewat QR.",
+  appleWebApp: { capable: true, title: "Boothlev", statusBarStyle: "default" },
 };
+
+// Pagar privasi: browser menolak koneksi ke alamat selain situs ini dan server QR.
+const api = process.env.NEXT_PUBLIC_API_URL ? new URL(process.env.NEXT_PUBLIC_API_URL).origin : "";
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "media-src 'self' blob:",
+  "worker-src 'self' blob:",
+  `connect-src 'self' ${api}`.trim(),
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+
+export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#FDE047" };
 
 export default function RootLayout({ children }) {
   return (
-    <html
-      lang="en"
-      className={`${archivoBlack.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col font-inter bg-bg-light text-text-dark">
-        <GlobalAudio />
-        <Navbar />
-        <main className="flex-1">
-          {children}
-        </main>
-        <Footer />
+    <html lang="id" className="h-full antialiased">
+      <head>
+        {process.env.NODE_ENV === "production" && <meta httpEquiv="Content-Security-Policy" content={CSP} />}
+        <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
+      <body className="min-h-full flex flex-col">
+        <Chrome>{children}</Chrome>
       </body>
     </html>
   );

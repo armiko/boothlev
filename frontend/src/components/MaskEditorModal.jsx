@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { X, Eraser, PenTool, Check } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 
 export default function MaskEditorModal({ isOpen, onClose, onApply, originalImageUrl, maskImageUrl }) {
   const [brushSize, setBrushSize] = useState(20);
@@ -14,6 +15,41 @@ export default function MaskEditorModal({ isOpen, onClose, onApply, originalImag
   const originalImgRef = useRef(null);
   const maskImgRef = useRef(null);
   const maskCanvasRef = useRef(null); // This holds the current alpha mask (grayscale)
+  
+  const renderMainCanvas = () => {
+    const canvas = canvasRef.current;
+    if (!canvas || !originalImgRef.current || !maskCanvasRef.current) return;
+    
+    const origImg = originalImgRef.current;
+    
+    // Adjust canvas size to fit container but keep aspect ratio
+    const container = containerRef.current;
+    const maxWidth = container.clientWidth - 40;
+    const maxHeight = container.clientHeight - 40;
+    
+    const scale = Math.min(maxWidth / origImg.width, maxHeight / origImg.height);
+    const displayWidth = origImg.width * scale;
+    const displayHeight = origImg.height * scale;
+    
+    canvas.width = origImg.width;
+    canvas.height = origImg.height;
+    canvas.style.width = `${displayWidth}px`;
+    canvas.style.height = `${displayHeight}px`;
+    
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Draw the current state by compositing original image with the mask canvas
+    // First, draw the mask canvas
+    ctx.drawImage(maskCanvasRef.current, 0, 0);
+    
+    // Then, use source-in to only keep the pixels of the original image that overlap with the mask
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.drawImage(origImg, 0, 0);
+    
+    // Reset
+    ctx.globalCompositeOperation = 'source-over';
+  };
   
   useEffect(() => {
     if (!isOpen) return;
@@ -51,41 +87,6 @@ export default function MaskEditorModal({ isOpen, onClose, onApply, originalImag
     
     loadImages();
   }, [isOpen, originalImageUrl, maskImageUrl]);
-  
-  const renderMainCanvas = () => {
-    const canvas = canvasRef.current;
-    if (!canvas || !originalImgRef.current || !maskCanvasRef.current) return;
-    
-    const origImg = originalImgRef.current;
-    
-    // Adjust canvas size to fit container but keep aspect ratio
-    const container = containerRef.current;
-    const maxWidth = container.clientWidth - 40;
-    const maxHeight = container.clientHeight - 40;
-    
-    const scale = Math.min(maxWidth / origImg.width, maxHeight / origImg.height);
-    const displayWidth = origImg.width * scale;
-    const displayHeight = origImg.height * scale;
-    
-    canvas.width = origImg.width;
-    canvas.height = origImg.height;
-    canvas.style.width = `${displayWidth}px`;
-    canvas.style.height = `${displayHeight}px`;
-    
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    
-    // Draw the current state by compositing original image with the mask canvas
-    // First, draw the mask canvas
-    ctx.drawImage(maskCanvasRef.current, 0, 0);
-    
-    // Then, use source-in to only keep the pixels of the original image that overlap with the mask
-    ctx.globalCompositeOperation = 'source-in';
-    ctx.drawImage(origImg, 0, 0);
-    
-    // Reset
-    ctx.globalCompositeOperation = 'source-over';
-  };
   
   const getCoordinates = (e) => {
     const canvas = canvasRef.current;
@@ -157,63 +158,13 @@ export default function MaskEditorModal({ isOpen, onClose, onApply, originalImag
   if (!isOpen) return null;
   
   return (
-    <div className="fixed inset-0 z-[100] bg-black/80 flex flex-col">
-      {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-white/10 bg-black">
-        <h2 className="text-white font-bold text-lg">Edit Mask (Hapus/Kembalikan)</h2>
-        <button onClick={onClose} className="text-white/70 hover:text-white p-2 bg-zinc-800 rounded-full">
-          <X className="w-5 h-5" />
-        </button>
+    <div role="dialog" aria-modal="true" aria-label="Rapikan potongan" className="fixed inset-0 z-[100] bg-white flex flex-col">
+      <div className="flex items-center justify-between gap-4 px-4 md:px-6 h-16 border-b-[3px] border-ink">
+        <h2 className="font-extrabold text-xl">Rapikan potongan</h2>
+        <button onClick={onClose} aria-label="Batal" className="chip px-3"><X className="w-5 h-5" /></button>
       </div>
-      
-      {/* Toolbar */}
-      <div className="flex flex-col sm:flex-row items-center gap-4 p-4 bg-zinc-900 border-b border-white/10">
-        <div className="flex bg-zinc-800 rounded-lg p-1">
-          <button
-            onClick={() => setMode('erase')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${mode === 'erase' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white'}`}
-          >
-            <Eraser className="w-5 h-5" /> Hapus (Erase)
-          </button>
-          <button
-            onClick={() => setMode('restore')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${mode === 'restore' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white'}`}
-          >
-            <PenTool className="w-5 h-5" /> Kembalikan (Restore)
-          </button>
-        </div>
-        
-        <div className="flex items-center gap-4 text-white flex-1 w-full sm:w-auto px-4">
-          <span className="text-sm text-gray-400 whitespace-nowrap">Ukuran Brush:</span>
-          <input
-            type="range"
-            min="5"
-            max="150"
-            value={brushSize}
-            onChange={(e) => setBrushSize(parseInt(e.target.value))}
-            className="flex-1 accent-blue-500 min-w-[100px]"
-          />
-          <span className="text-sm font-mono w-10 text-right">{brushSize}px</span>
-        </div>
-        
-        <button 
-          onClick={handleApply}
-          className="w-full sm:w-auto bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 rounded-lg flex items-center justify-center gap-2 transition-colors"
-        >
-          <Check className="w-5 h-5" /> Terapkan
-        </button>
-      </div>
-      
-      {/* Canvas Area */}
-      <div 
-        ref={containerRef}
-        className="flex-1 relative flex items-center justify-center p-4 overflow-hidden bg-[#1a1a1a]"
-        style={{
-          backgroundImage: 'repeating-linear-gradient(45deg, #2a2a2a 25%, transparent 25%, transparent 75%, #2a2a2a 75%, #2a2a2a), repeating-linear-gradient(45deg, #2a2a2a 25%, #1a1a1a 25%, #1a1a1a 75%, #2a2a2a 75%, #2a2a2a)',
-          backgroundPosition: '0 0, 10px 10px',
-          backgroundSize: '20px 20px'
-        }}
-      >
+
+      <div ref={containerRef} className="flex-1 min-h-0 flex items-center justify-center p-4 overflow-hidden bg-[url('/checkers.svg')]">
         <canvas
           ref={canvasRef}
           onMouseDown={startDrawing}
@@ -224,9 +175,19 @@ export default function MaskEditorModal({ isOpen, onClose, onApply, originalImag
           onTouchMove={draw}
           onTouchEnd={stopDrawing}
           onTouchCancel={stopDrawing}
-          className="cursor-crosshair border border-white/20 shadow-2xl rounded"
-          style={{ touchAction: 'none' }} // Prevent scrolling while drawing
+          className="cursor-crosshair touch-none"
         />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-4 p-4 md:px-6 border-t-[3px] border-ink bg-secondary">
+        <div className="flex" role="group" aria-label="Kuas">
+          <button className="chip" aria-pressed={mode === 'erase'} onClick={() => setMode('erase')}><Eraser className="w-5 h-5" />Hapus</button>
+          <button className="chip -ml-[3px]" aria-pressed={mode === 'restore'} onClick={() => setMode('restore')}><PenTool className="w-5 h-5" />Kembalikan</button>
+        </div>
+        <label className="flex items-center gap-3 flex-1 min-w-[220px] font-bold">Kuas
+          <input type="range" className="range" min="5" max="150" value={brushSize} onChange={(e) => setBrushSize(parseInt(e.target.value))} />
+        </label>
+        <Button onClick={handleApply} className="max-sm:w-full"><Check className="w-5 h-5" />Jadikan stiker</Button>
       </div>
     </div>
   );

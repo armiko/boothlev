@@ -1,170 +1,91 @@
 "use client";
-
-import { useState } from "react";
-import Link from "next/link";
-import { Camera, Image as ImageIcon, X } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Camera, Upload } from "lucide-react";
+import FitStrip from "@/components/FitStrip";
 import { Button } from "@/components/ui/Button";
-import { templates } from "@/lib/templates";
+import { fileToPhoto } from "@/lib/output";
+import { poseShots } from "@/lib/poses";
+import { CATEGORIES, getTemplate, templates } from "@/lib/templates";
+import { blankDoc, placeShots, useStore } from "@/store/useStore";
+
+const samples = new Map();
+const sampleDoc = (t, i) => {
+  if (!samples.has(t.id)) {
+    const shots = poseShots(t.slots, i * 3);
+    samples.set(t.id, blankDoc(t, { shots, placements: placeShots(t, shots.map((s) => s.id)) }));
+  }
+  return samples.get(t.id);
+};
 
 export default function TemplatesPage() {
-  const [selectedTemplate, setSelectedTemplate] = useState(null);
+  const router = useRouter();
+  const startDoc = useStore((s) => s.startDoc);
+  const [cat, setCat] = useState("ALL");
+  const [selected, setSelected] = useState("strip-4-slim");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const fileRef = useRef(null);
+  const list = useMemo(() => templates.map((t, i) => [t, i]).filter(([t]) => cat === "ALL" || t.category === cat), [cat]);
+  const t = getTemplate(selected);
+
+  const filterBy = (c) => {
+    setCat(c);
+    if (c !== "ALL" && t.category !== c) setSelected(templates.find((x) => x.category === c).id);
+  };
+
+  const upload = async (e) => {
+    const files = [...e.target.files];
+    e.target.value = "";
+    if (!files.length) return;
+    setBusy(true);
+    setError("");
+    try {
+      const shots = await Promise.all(files.map((f) => fileToPhoto(f)));
+      startDoc(t.id, { shots, placements: placeShots(t, shots.map((s) => s.id)) });
+      router.push("/editor");
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
+    }
+  };
 
   return (
-    <div className="min-h-[100dvh] p-6 md:p-12">
-      <nav className="mb-12 flex items-center justify-between">
-         <Link href="/" className="font-archivo text-2xl uppercase tracking-tighter hover:underline decoration-4 underline-offset-4">
-           ← Kembali
-         </Link>
-      </nav>
-
-      <div className="max-w-[1200px] mx-auto">
-        <div className="inline-block bg-primary text-text-dark brutal-border px-3 py-1 font-black text-xs uppercase tracking-widest mb-4 brutal-shadow-sm">
-          Langkah 1
-        </div>
-        <h1 className="font-archivo text-4xl md:text-6xl uppercase tracking-tighter mb-4">Pilih Template</h1>
-        <p className="text-gray-700 mb-12 font-medium text-lg max-w-2xl">
-          Pilih layout frame untuk photobooth lo. Nanti lo bakal foto sesuai dengan jumlah slot yang ada di template ini.
-        </p>
-        
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {templates.map((t, idx) => {
-            // Colors for Neo-brutalism loop
-            const colors = ['bg-primary', 'bg-secondary', 'bg-success', 'bg-accent'];
-            const hoverColor = colors[idx % colors.length];
-            
-            return (
-              <div key={t.id} className="bg-white brutal-border brutal-shadow p-5 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[4px_4px_0_#111111] transition-all flex flex-col group relative">
-                
-                {/* Visual Layout Container (Uniform Card Size) */}
-                <div className="aspect-[3/4] brutal-border w-full mb-5 relative overflow-hidden bg-gray-200 flex items-center justify-center p-4 shadow-inner">
-                  
-                  {/* Actual Scaled Template Preview */}
-                  <div 
-                    className="relative shadow-md overflow-hidden"
-                    style={{ 
-                      width: t.width > t.height ? '100%' : 'auto',
-                      height: t.height >= t.width ? '100%' : 'auto',
-                      aspectRatio: `${t.width} / ${t.height}`,
-                      backgroundColor: t.frameColor,
-                    }}
-                  >
-                     {/* Canvas Texture Overlay */}
-                     <div className="absolute inset-0 opacity-[0.15] bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9IiMwMDAiIC8+PC9zdmc+')] mix-blend-overlay pointer-events-none"></div>
-                     
-                     {/* Slots using percentages */}
-                     <div className="absolute inset-0 w-full h-full">
-                        {t.layout.map((slot, i) => (
-                          <div 
-                            key={i} 
-                            className="absolute bg-gray-300 overflow-hidden flex items-center justify-center shadow-inner" 
-                            style={{
-                               left: `${(slot.x / t.width) * 100}%`,
-                               top: `${(slot.y / t.height) * 100}%`,
-                               width: `${(slot.w / t.width) * 100}%`,
-                               height: `${(slot.h / t.height) * 100}%`,
-                               borderRadius: t.slotShape === 'rounded' ? '8px' : 
-                                            t.slotShape === 'deco' ? '0px 8px 0px 8px' : '0px',
-                               border: t.slotShape === 'wavy' ? '1px dashed rgba(0,0,0,0.2)' : 'none'
-                            }} 
-                          >
-                            <Camera className="w-3 h-3 text-gray-500/40" />
-                          </div>
-                        ))}
-                     </div>
-
-                     {/* Decorative Stickers in Preview */}
-                     {t.stickers && t.stickers.length > 0 && (
-                       <svg className="absolute inset-0 w-full h-full pointer-events-none z-20" viewBox={`0 0 ${t.width} ${t.height}`}>
-                         {t.stickers.map((sticker, i) => (
-                           <text
-                             key={`sticker-${i}`}
-                             x={sticker.x}
-                             y={sticker.y + (sticker.size * 0.9)} // Adjust baseline to match HTML top-left positioning
-                             fontSize={sticker.size}
-                             fontFamily="sans-serif"
-                             style={{ filter: 'drop-shadow(0px 4px 6px rgba(0,0,0,0.3))' }}
-                           >
-                             {sticker.emoji}
-                           </text>
-                         ))}
-                       </svg>
-                     )}
-                     
-                     {/* Photobooth Footer Text */}
-                     <div 
-                       className="absolute bottom-[2%] w-full text-center font-inter tracking-widest z-10 flex flex-col items-center justify-center"
-                       style={{ color: t.textColor }}
-                     >
-                       <span className="font-archivo text-[6px] uppercase font-bold leading-none">BOOTHLEV</span>
-                       <span className="text-[3.5px] font-bold mt-0.5">booth.ktik.me</span>
-                     </div>
-                  </div>
-                  
-                  {/* Hover backdrop fill */}
-                   <div className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity bg-black pointer-events-none z-30"></div>
-                </div>
-                
-                <h2 className="font-archivo text-xl uppercase mb-1">{t.name}</h2>
-                <p className="text-xs text-gray-500 font-bold uppercase tracking-wider mb-5 flex-1">{t.slots} Photos • {t.id}</p>
-                
-                <Button 
-                  onClick={() => setSelectedTemplate(t)}
-                  className="w-full bg-text-dark text-white hover:bg-black group-hover:-translate-y-1 transition-transform"
-                >
-                  Pilih Template
-                </Button>
-              </div>
-            )
-          })}
-        </div>
-      </div>
-
-      {/* Source Selection Modal */}
-      {selectedTemplate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="bg-white brutal-border brutal-shadow w-full max-w-md animate-in zoom-in-95 duration-200">
-            <div className="p-4 border-b-4 border-black flex items-center justify-between bg-primary">
-              <h3 className="font-archivo text-xl uppercase tracking-tighter">Pilih Sumber Foto</h3>
-              <button 
-                onClick={() => setSelectedTemplate(null)}
-                className="w-8 h-8 flex items-center justify-center brutal-border bg-white hover:bg-gray-200 active:translate-y-1 transition-transform"
-              >
-                <X className="w-5 h-5" />
+    <div className="flex-1 flex flex-col">
+      <div className="flex-1 px-4 md:px-8 pt-8 md:pt-12 pb-12 w-full max-w-[1440px] mx-auto">
+        <div className="flex flex-wrap items-end justify-between gap-6 mb-8 md:mb-12">
+          <h1 className="display text-5xl md:text-7xl">Pilih frame</h1>
+          <div className="flex overflow-x-auto no-bar max-w-full" role="group" aria-label="Jenis frame">
+            {["ALL", ...CATEGORIES].map((c) => (
+              <button key={c} onClick={() => filterBy(c)} aria-pressed={cat === c} className="chip shrink-0 not-first:-ml-[3px]">
+                {{ ALL: "Semua", PHOTOSTRIP: "Photostrip", "4X6 / 4R": "4x6", POLAROID: "Polaroid" }[c]}
               </button>
-            </div>
-            
-            <div className="p-6 flex flex-col gap-4">
-              <p className="font-medium text-sm text-gray-700 mb-2">
-                Kamu memilih template <strong>{selectedTemplate.name}</strong>. Mau ambil foto dari mana?
-              </p>
-              
-              <Link href={`/booth?template=${selectedTemplate.id}`} onClick={() => setSelectedTemplate(null)} className="block w-full">
-                <Button className="w-full h-16 flex items-center justify-start gap-4 text-left group">
-                  <div className="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center brutal-border group-hover:rotate-12 transition-transform">
-                    <Camera className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="font-archivo text-lg uppercase tracking-tight">Gunakan Kamera</div>
-                    <div className="text-xs font-medium opacity-80">Foto langsung gaya photobooth</div>
-                  </div>
-                </Button>
-              </Link>
-
-              <Link href={`/editor?template=${selectedTemplate.id}`} onClick={() => setSelectedTemplate(null)} className="block w-full">
-                <Button className="w-full h-16 flex items-center justify-start gap-4 text-left bg-secondary text-black hover:bg-[#a67cff] group">
-                  <div className="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center brutal-border group-hover:-rotate-12 transition-transform">
-                    <ImageIcon className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="font-archivo text-lg uppercase tracking-tight">Upload Galeri</div>
-                    <div className="text-xs font-medium opacity-80">Pilih foto yang sudah ada</div>
-                  </div>
-                </Button>
-              </Link>
-            </div>
+            ))}
           </div>
         </div>
-      )}
+        <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-10 items-end">
+          {list.map(([x, i]) => (
+            <li key={x.id}>
+              <button onClick={() => setSelected(x.id)} aria-pressed={selected === x.id} className="group w-full text-left">
+                <span className={`block h-[240px] md:h-[330px] p-4 edge transition-colors ${selected === x.id ? "bg-primary" : "bg-white group-hover:bg-primary/35"}`}>
+                  <FitStrip t={x} doc={sampleDoc(x, i)} />
+                </span>
+                <span className="block mt-3 font-extrabold text-lg leading-tight">{x.name}</span>
+                <span className="block font-medium text-ink/75">{x.slots} foto</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="sticky bottom-0 z-40 bg-secondary border-y-[3px] border-ink px-4 md:px-8 py-4">
+        <div className="max-w-[1376px] mx-auto flex flex-wrap items-center gap-x-4 gap-y-3">
+          <p className="mr-auto font-extrabold text-xl max-sm:w-full" aria-live="polite">{t.name} <span className="font-medium">{t.slots} foto</span></p>
+          {error && <p role="alert" className="font-bold bg-white edge px-3 py-2">{error}</p>}
+          <Button variant="outline" disabled={busy} onClick={() => fileRef.current.click()} className="max-sm:px-3"><Upload className="w-5 h-5" />{busy ? "Memuat…" : "Upload"}</Button>
+          <Button href={`/booth?template=${t.id}`} className="max-sm:flex-1"><Camera className="w-5 h-5" />Pakai kamera</Button>
+        </div>
+      </div>
+      <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={upload} />
     </div>
   );
 }
