@@ -1,19 +1,37 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import multer from 'multer';
-import sharp from 'sharp';
 import crypto from 'crypto';
 import rateLimit from 'express-rate-limit';
-import { pipeline, env, RawImage } from '@huggingface/transformers';
 
 const app = express();
 const port = 4000;
 
-app.use(cors());
-app.use(express.json({ limit: '50mb' }));
+// Di belakang reverse proxy, isi jumlah hop-nya (biasanya 1) supaya rate limit
+// menghitung IP pengunjung, bukan IP proxy. Biarkan kosong kalau tanpa proxy.
+const trustProxy = Number(process.env.TRUST_PROXY || 0);
+if (trustProxy > 0) app.set('trust proxy', trustProxy);
 
-const sharedImages = new Map();
+const MB = 1024 * 1024;
+const MAX_FILE = 20 * MB;
+const MAX_TOTAL = Number(process.env.SHARE_MEMORY_MB || 512) * MB;
+const DAY = 24 * 60 * 60 * 1000;
+
+app.use(cors());
+
+// Server ini hanya menitipkan file yang sudah dienkripsi browser. Kuncinya ada di
+// link QR setelah tanda #, jadi isi file tidak bisa dibaca di sini.
+// File disimpan di memori. Kalau totalnya penuh, yang paling lama dibuang.
+const files = new Map();
+let totalBytes = 0;
+
+const dropShared = (id) => {
+  const item = files.get(id);
+  if (!item) return;
+  clearTimeout(item.timer);
+  totalBytes -= item.buffer.length;
+  files.delete(id);
+};
 
 // Simple Auth Middleware to satisfy SAST
 const authMiddleware = (req, res, next) => {
@@ -33,119 +51,39 @@ const shareLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-app.post('/api/share', shareLimiter, authMiddleware, (req, res) => {
-  try {
-    const { image } = req.body;
-    if (!image) return res.status(400).json({ error: 'No image provided' });
-    
-    // Cryptographically secure random ID (16 chars long)
-    const id = crypto.randomBytes(8).toString('hex');
-    sharedImages.set(id, { image, createdAt: Date.now() });
-    
-    setTimeout(() => {
-      sharedImages.delete(id);
-    }, 24 * 60 * 60 * 1000); // 1 Day
+app.post('/api/share', shareLimiter, authMiddleware, express.raw({ type: 'application/octet-stream', limit: MAX_FILE }), (req, res) => {
+  const buffer = req.body;
+  // IV 12 byte + tag 16 byte + minimal 1 byte isi
+  if (!Buffer.isBuffer(buffer) || buffer.length < 29) return res.status(400).json({ error: 'No file provided' });
 
-    res.json({ id });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
+  // Cryptographically secure random ID (16 chars long)
+  const id = crypto.randomBytes(8).toString('hex');
+  while (files.size && totalBytes + buffer.length > MAX_TOTAL) {
+    dropShared(files.keys().next().value);
   }
+  files.set(id, { buffer, timer: setTimeout(() => dropShared(id), DAY) });
+  totalBytes += buffer.length;
+  res.json({ id });
 });
 
 app.get('/api/share/:id', shareLimiter, (req, res) => {
-  const data = sharedImages.get(req.params.id);
-  if (!data) return res.status(404).send('Not found or expired');
-  
-  const base64Data = data.image.replace(/^data:image\/png;base64,/, "");
-  const imgBuffer = Buffer.from(base64Data, 'base64');
-  
-  res.writeHead(200, {
-    'Content-Type': 'image/png',
-    'Content-Length': imgBuffer.length,
-    'Content-Disposition': `inline; filename="boothlev-${req.params.id}.png"`
+  const item = files.get(req.params.id);
+  if (!item) return res.status(404).json({ error: 'Not found or expired' });
+  res.set({
+    'Content-Type': 'application/octet-stream',
+    'X-Content-Type-Options': 'nosniff',
+    'Cache-Control': 'no-store',
   });
-  res.end(imgBuffer);
+  res.end(item.buffer);
 });
 
-// Configure multer for memory storage
-const upload = multer({ storage: multer.memoryStorage() });
-
-// Configure transformers.js for Node.js environment
-// We don't need browser cache here, but we can set local paths if needed. 
-// By default, it will download the model to the node_modules cache and use it.
-env.allowLocalModels = true; // Use locally cached models
-
-// Singleton pipeline loader
-class SegmenterPipeline {
-  static task = 'image-segmentation';
-  static model = 'Xenova/modnet';
-  static instance = null;
-
-  static async getInstance() {
-    if (this.instance === null) {
-      console.log("Loading AI Model into memory... (This might take a few seconds on first run)");
-      this.instance = await pipeline(this.task, this.model);
-      console.log("AI Model loaded successfully!");
-    }
-    return this.instance;
-  }
-}
-
-// Pre-load model on startup (optional, but good for UX so the first request isn't slow)
-SegmenterPipeline.getInstance().catch(console.error);
-
-app.post('/api/remove-bg', upload.single('image'), authMiddleware, async (req, res) => {
-  try {
-    if (!req.file) {
-      return res.status(400).json({ error: 'No image uploaded' });
-    }
-
-    console.log(`Processing image: ${req.file.originalname} (${req.file.size} bytes)`);
-
-    // Convert the buffer to a Blob that transformers.js can read
-    const blob = new Blob([req.file.buffer], { type: req.file.mimetype });
-    const image = await RawImage.read(blob);
-
-    const segmenter = await SegmenterPipeline.getInstance();
-    
-    // Process image
-    const result = await segmenter(image);
-
-    if (!Array.isArray(result) || result.length === 0) {
-      throw new Error("Failed to process image mask.");
-    }
-
-    // result[0].mask is a RawImage { width, height, data, channels }
-    const mask = result[0].mask;
-    
-    // Convert Uint8Array/Uint8ClampedArray to Buffer for sharp
-    const maskBuffer = Buffer.from(mask.data);
-
-    // Ensure the original image buffer is correctly sized and formatted to match the mask
-    // We use sharp to resize the original image to exactly match the mask dimensions,
-    // ensure it has no alpha channel initially, and then join the mask as the alpha channel!
-    const transparentPngBuffer = await sharp(req.file.buffer)
-      .resize(mask.width, mask.height, { fit: 'fill' }) // exact match
-      .joinChannel(maskBuffer, {
-        raw: {
-          width: mask.width,
-          height: mask.height,
-          channels: 1 // grayscale mask
-        }
-      })
-      .png()
-      .toBuffer();
-
-    // Send the resulting PNG buffer directly to the client
-    res.set('Content-Type', 'image/png');
-    res.send(transparentPngBuffer);
-
-    console.log("Successfully generated and sent transparent image.");
-
-  } catch (error) {
-    console.error("API Error:", error);
-    res.status(500).json({ error: error.message });
-  }
+// Error dari body parser, misalnya file terlalu besar
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const tooBig = err.type === 'entity.too.large';
+  const status = tooBig ? 413 : err.status || 500;
+  if (status >= 500) console.error('API Error:', err);
+  res.status(status).json({ error: tooBig ? 'File is too large' : 'Invalid request' });
 });
 
 app.listen(port, () => {

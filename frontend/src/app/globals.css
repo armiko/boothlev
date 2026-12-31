@@ -1,53 +1,97 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Permanent Marker";
+  src: url("/fonts/permanent-marker.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "VT323";
+  src: url("/fonts/vt323.woff2") format("woff2");
+  font-display: swap;
+}
+
 @theme {
-  --color-bg-light: #FAFAFA;
-  --color-text-dark: #111111;
-  --color-primary: #FDE047; /* Yellow */
-  --color-secondary: #F9A8D4; /* Pink */
-  --color-accent: #4F46E5; /* Indigo */
-  --color-danger: #EF4444;
-  --color-success: #22C55E;
-  
-  --font-archivo: var(--font-archivo-black), "Arial Black", sans-serif;
-  --font-inter: var(--font-inter), sans-serif;
-  --font-mono: var(--font-jetbrains), monospace;
+  --color-paper: #fafafa;
+  --color-ink: #111111;
+  --color-primary: #fde047;
+  --color-secondary: #f9a8d4;
+  --color-accent: #4f46e5;
+  --color-danger: #ef4444;
+  --color-success: #22c55e;
+
+  --font-sans: "Archivo", system-ui, sans-serif;
+  --font-marker: "Permanent Marker", cursive;
+  --font-pixel: "VT323", monospace;
+
+  --shadow-hard-sm: 3px 3px 0 #111111;
+  --shadow-hard: 6px 6px 0 #111111;
+  --shadow-hard-lg: 10px 10px 0 #111111;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-:root {
-  --bg-light: #FAFAFA;
-  --text-dark: #111111;
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); }
+  ::selection { background: var(--color-ink); color: var(--color-primary); }
+  button:not(:disabled), [role="button"], select, summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+  .on-dark :focus-visible { outline-color: var(--color-primary); }
+  h1, h2, h3 { text-wrap: balance; }
+  input, textarea, select { caret-color: var(--color-accent); }
 }
 
-body {
-  background-color: var(--bg-light);
-  color: var(--text-dark);
+@layer components {
+  .display { font-weight: 900; font-stretch: 116%; letter-spacing: -0.035em; line-height: 0.95; }
+  .edge, .field, .chip { border: 3px solid var(--color-ink); }
+  .field { @apply bg-white w-full h-12 px-3 text-base font-semibold; }
+  .field::placeholder { color: #6b6b6b; }
+  .chip { @apply bg-white text-ink h-11 px-4 text-sm font-bold whitespace-nowrap inline-flex items-center justify-center gap-2 transition-colors; }
+  .chip:hover { @apply bg-primary/50; }
+  .chip[aria-pressed="true"], .chip[aria-selected="true"] { @apply bg-ink text-white; }
+  .press { transition: translate 0.12s, box-shadow 0.12s; }
+  .press:hover:not(:disabled) { translate: 2px 2px; box-shadow: 4px 4px 0 var(--color-ink); }
+  .press:active:not(:disabled) { translate: 6px 6px; box-shadow: 0 0 0 var(--color-ink); }
+  .range { @apply w-full h-11 appearance-none bg-transparent cursor-pointer; }
+  .range::-webkit-slider-runnable-track { height: 8px; background: var(--color-ink); }
+  .range::-moz-range-track { height: 8px; background: var(--color-ink); }
+  .range::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -9px; background: var(--color-primary); border: 3px solid var(--color-ink); }
+  .range::-moz-range-thumb { width: 20px; height: 20px; border-radius: 0; background: var(--color-primary); border: 3px solid var(--color-ink); }
+  .no-bar { scrollbar-width: none; }
+  .no-bar::-webkit-scrollbar { display: none; }
 }
 
-/* Custom Utilities for Brutalism */
-@layer utilities {
-  .brutal-border {
-    @apply border-[3px] border-text-dark;
-  }
-  .brutal-shadow {
-    @apply shadow-[6px_6px_0_#111111];
-  }
-  .brutal-shadow-sm {
-    @apply shadow-[3px_3px_0_#111111];
-  }
-  .brutal-shadow-lg {
-    @apply shadow-[10px_10px_0_#111111];
-  }
-  .brutal-hover {
-    @apply hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[3px_3px_0_#111111] transition-all duration-150;
-  }
+/* Foto keluar dari mesin: tersendat seperti printer, lalu berhenti. */
+@keyframes feed {
+  0% { translate: 0 -66%; }
+  28% { translate: 0 -44%; }
+  38% { translate: 0 -44%; }
+  64% { translate: 0 -18%; }
+  74% { translate: 0 -18%; }
+  100% { translate: 0 0; }
 }
+.feed { animation: feed 2.2s cubic-bezier(0.3, 0, 0.3, 1) both; }
 
-@keyframes marquee {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
+@keyframes tick {
+  from { scale: 1.35; opacity: 0; }
+  30% { opacity: 1; }
+  to { scale: 1; opacity: 1; }
 }
+.tick { animation: tick 0.45s var(--ease-out-expo) both; }
 
-.animate-marquee {
-  animation: marquee 25s linear infinite;
+@keyframes flash { from { opacity: 1; } to { opacity: 0; } }
+.flash { animation: flash 0.5s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .feed, .tick { animation: none; }
+  .press { transition: none; }
 }

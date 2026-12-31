@@ -16,8 +16,10 @@ graph TD
     D3 -->|Continue| E
     
     E --> F[Real-time Preview & CSS Filters]
-    F --> G[Download High-Res PNG]
+    F --> G[Download PNG or GIF]
     F --> I[QR Code Sharing]
+    F --> K[Print 4x6]
+    F --> L[Saved to Album]
     
     G --> J((END))
 ```
@@ -29,17 +31,15 @@ graph TD
    - **Upload:** User selects a file from their device.
    - **Camera:** Requests camera access permission via WebRTC.
 3. **Photobooth Mode (Camera):**
-   - An authentic photobooth experience accompanied by 8-bit arcade music.
-   - Automatic timer (3s) for each frame.
+   - Takes the slot count plus 0, 2, or 4 spare shots.
+   - Timer of 3, 5, or 10 seconds for each shot.
    - Flash animation and shutter sound for every capture.
-4. **Custom Waifu Upload & AI Background Removal (Standalone Backend)**
-   - User can click the "Upload Photo to AI" button on the Editor page.
-   - Frontend sends the photo via a `FormData` POST request with an `x-api-key` authentication header to the external `backend` API (e.g., `http://localhost:4000/api/remove-bg`).
-   - The `backend` server uses the *transformers.js* ML model (`briaai/RMBG-1.4`) and `sharp` to remove the background without overloading the user's device.
-   - The server returns a transparent PNG image.
-   - Frontend renders the image as a sticker (Type: `image`) on the canvas. This sticker can be rotated, resized, and moved.
+4. **Custom Waifu Upload & AI Background Removal (on device)**
+   - User picks an image in the Stiker tab with "Hapus background" on.
+   - A worker loads the MODNet model from `/ai/modnet.onnx` and computes the alpha mask. The image never leaves the device.
+   - User touches up the mask, then the cutout becomes a sticker that can be rotated, resized, and moved.
 5. **Review Photos:**
-   - User views the captured photos.
+   - User picks which shots go into the frame and in what order.
    - Options available to retake a specific photo or retake all.
 6. **Editor:**
    - User can drag, zoom, rotate, and flip each photo to fit perfectly into the template slots.
@@ -48,4 +48,4 @@ graph TD
    - The final result is displayed with the template frame/overlay in real-time.
 8. **Download Result:**
    - Renders the combined HTML (photos + template + stickers) into a high-resolution PNG image.
-   - Displays a QR Code Modal to temporarily upload the image to the backend so it can be downloaded via a mobile phone.
+   - "Kirim ke HP" encrypts the result, uploads the ciphertext, and shows a QR. The phone opens `/terima`, downloads the file, and decrypts it locally.

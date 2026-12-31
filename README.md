@@ -1,43 +1,51 @@
-# Boothlev V2.0 📸✨
+# Boothlev V3.0 📸✨
 
-Boothlev is a privacy-first web application that brings the authentic photobooth experience directly to your browser. The core editor runs fully client-side, and all AI features run on a self-hosted standalone backend. No app installations, no external APIs, and no hidden data collection. What happens on your device, stays on your device!
+Boothlev is a privacy-first web application that brings the authentic photobooth experience directly to your browser. Everything runs in the browser, including AI background removal. The optional backend only holds end-to-end encrypted files for QR sharing. No installation required, no external APIs, and no hidden data collection. What happens on your device, stays on your device!
 
 Built with **Next.js**, **Zustand**, and **TailwindCSS**.
 
 ## 🚀 Features
 
-- 📸 **Webcam Capture** with manual/auto shutter and realistic shutter sound
-- 🎨 **Neo-Brutalism UI** that is vibrant, bold, and distinct
-- 🎶 **Global 8-bit BGM** relaxing Mario-style music across the app
-- 🎞️ **Visual Filters** Add B&W, Sepia, and Brutal filters to your photos
-- 📱 **QR Code Sharing** Easily share your collages to mobile devices via QR (Photos automatically deleted from server after 1 day)
-- 🔒 **Enterprise-Grade Security** API endpoints are protected by global `x-api-key` header authentication, rate limiting (anti-spam), and use `crypto.randomBytes(8)` for unguessable share IDs.
-- 🧩 **Templates** with automatic resizing and layout positioning
-- 🪄 **Drag-and-Drop Editor**: Rearrange photos within slots
-- ✨ **Self-Hosted AI Background Removal**: Upload custom images, and the standalone `backend` will remove the background using *transformers.js* (No external API Keys needed!).
-- 🖌️ **Interactive Manual Masking**: A powerful built-in mask editor allows you to manually refine the AI background removal by painting parts to keep or remove.
-- 📦 **100% Static Frontend**: The `frontend` builds to raw HTML/JS/CSS (`output: "export"`).
-- **Advanced Interactive Editor:**
-  - **Drag & Drop:** Easily swap photo positions between slots.
-  - **Pan & Zoom:** Crop and adjust your photos perfectly within their frames.
-  - **Custom Frame Colors:** Change the background color dynamically with a Neo-Brutalism color palette.
-  - **Interactive Stickers (Emojis):** Decorate your photobooth results with dozens of emojis. You can freely drag, resize, and delete stickers across the canvas.
-  - **Custom Uploaded Stickers:** Upload any image or custom waifu as a sticker and save it to your local storage for future use!
-- **High-Res Export:** Uses `html-to-image` to generate high-quality, print-ready PNG files (scaled 3x natively) that preserve all your edits, stickers, and custom fonts.
-- **Auto-Save:** Accidentally refreshed the page? No problem. State is persisted in your browser so you won't lose your captured photos.
+**Booth**
+- 📸 Camera with 3/5/10s countdown, sequential or manual shots, live filters, pose ideas, mirror, screen light, and camera switching. The viewfinder matches the slot's aspect ratio.
+- ✅ Shoot extra, keep the best: take up to 4 spare shots, pick which ones go in the frame, retake any single shot.
+- 🎪 **Event mode** (`/acara`): fullscreen kiosk with your event name on every print. Guests tap, pose, print or scan, and the booth resets itself. Guests can retake a single photo before printing.
+
+**Editor**
+- 🧩 19 frames: photostrips, 4x6 layouts, polaroids.
+- 🎨 Themes, frame colors and patterns, caption, date stamp, 8 photo filters.
+- 🪄 Pan, pinch or scroll to zoom, rotate, flip, and swap photos. Move, resize, and rotate stickers. Undo and redo.
+- ✨ On-device AI background removal for image stickers (MODNet on ONNX Runtime Web), with a manual mask editor.
+- 🏷️ 81 original die-cut SVG stickers: props, Indonesian words, mascots, food, and decorations.
+- 🖍️ Draw on photos with four pens: marker, neon, white outline, and stars.
+- 🖼️ Use your own transparent PNG as the frame, with a downloadable size guide.
+
+**Output**
+- 💾 High-res PNG (3x), animated GIF from the seconds before each shot, native share sheet on mobile.
+- 🖨️ 4x6 inch printing. Photostrips print two per sheet.
+- 📱 QR sharing of PNG or GIF, optional. Files are encrypted in the browser with AES-GCM. The key lives after the `#` in the link, so the server never receives it. Files are removed after 24 hours.
+- 🗂️ Local album grouped by event, with ZIP download, and session autosave in IndexedDB.
+
+**Platform**
+- 📴 Works offline and installs as an app. The app shell (about 1.7 MB) is cached on the first visit, and the AI (about 21 MB) on first use or on request. Only QR sharing needs a connection.
+- 📦 Static frontend (`output: "export"`), self-hosted fonts and AI model.
+- 🛡️ Production pages ship a Content Security Policy that only allows connections to the site itself and the QR server. Third-party analytics will be blocked unless you add them in `frontend/src/app/layout.js`.
+- 🔒 API key header, rate limiting, upload size and memory caps, and `crypto.randomBytes(8)` share IDs on the backend.
 
 ## 🛠️ Tech Stack
 
 - **Framework:** [Next.js (App Router)](https://nextjs.org/)
 - **Styling:** [Tailwind CSS](https://tailwindcss.com/)
-- **State Management:** [Zustand](https://zustand-demo.pmnd.rs/) with `persist` middleware
-- **Image Editing:** `react-easy-crop`
-- **Rendering:** `html-to-image`
+- **State:** [Zustand](https://zustand-demo.pmnd.rs/), persisted to IndexedDB with `idb-keyval`
+- **Rendering:** one Canvas 2D renderer (`frontend/src/lib/render.js`) for preview, PNG, GIF, and print
+- **GIF:** `gifenc`
+- **AI:** `onnxruntime-web` with an 8-bit MODNet model, in a web worker
+- **Offline:** a small service worker generated by `frontend/scripts/build-sw.mjs`
 - **Icons:** `lucide-react`
 
 Boothlev uses a lightweight Monorepo-style architecture separated into two projects:
 - **`frontend`**: The main frontend, 100% static React (Next.js) app.
-- **`backend`**: The standalone Node.js Express server that handles AI processing locally.
+- **`backend`**: Optional. A small Express server that holds encrypted files for QR sharing.
 
 ### 1. Setup the Frontend
 Create a `.env.local` file in the `frontend` directory:
@@ -45,6 +53,8 @@ Create a `.env.local` file in the `frontend` directory:
 NEXT_PUBLIC_API_URL=http://localhost:4000
 NEXT_PUBLIC_API_KEY=your-secret-api-key
 ```
+If `NEXT_PUBLIC_API_URL` is missing from a production build, the QR button is hidden and everything else works without a server. `NEXT_PUBLIC_API_KEY` is visible to every visitor, so it only filters casual abuse.
+
 Then run:
 ```bash
 cd frontend
@@ -53,10 +63,13 @@ npm run dev
 ```
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-### 2. Setup the AI Backend
+### 2. Setup the QR Backend (optional)
 Create a `.env` file in the `backend` directory (or export it):
 ```env
 API_KEY=your-secret-api-key
+# Optional
+TRUST_PROXY=0
+SHARE_MEMORY_MB=512
 ```
 Then run:
 ```bash
@@ -68,20 +81,29 @@ The API server will run on `http://localhost:4000` and require the `x-api-key` h
 
 ### 3. Deploy to aaPanel (or any VPS)
 - For the frontend, run `npm run build` inside `frontend`. Upload the resulting `out` folder as a standard Static HTML website.
-- For the backend, setup a Node.js project for `backend` in aaPanel (via PM2) running on your desired port.
-- Don't forget to point the frontend `fetch` call in `editor/page.js` to your backend's public domain.
+- Always build with `npm run build`, not `npx next build`: it also generates `out/sw.js` and `out/offline.json` for offline mode. Offline mode needs `https://`, and does not run under `npm run dev`.
+- Do not let Nginx or a CDN cache `/sw.js` for long (send `Cache-Control: no-cache`), otherwise visitors get updates late. After a deploy, visitors keep the old version until they tap "Muat ulang" or close all Boothlev tabs.
+- For the backend, setup a Node.js project for `backend` in aaPanel (via PM2) running on your desired port. Behind its Nginx proxy, set `TRUST_PROXY=1` in `backend/.env`; otherwise all visitors share one rate limit.
+- Set `NEXT_PUBLIC_API_URL` to your backend's public domain before building.
+- Deploy the backend together with the frontend: encrypted sharing needs the v3 backend. Both must use `https://`, because browsers only allow the camera and encryption there.
+- The QR server keeps files in memory, so restarting it invalidates existing QR links.
 
-## 🎨 Design Philosophy
+## 🎨 Design
 
-Boothlev utilizes a **Neo-Brutalism** design language inspired by modern, playful web trends. It features:
-- High contrast colors and thick, stark borders (`brutal-border`).
-- Sharp, prominent shadows (`brutal-shadow-lg`).
-- Heavy typography (using **Archivo Black** and **Inter**).
-- Playful emoji integrations and overlapping elements that embrace a raw, unpolished, yet highly aesthetic feel.
+Neo-brutalism: full fields of yellow, pink, and indigo, 3px black borders, hard shadows on actions, and one typeface (**Archivo**). The sample photos and pose ideas are original SVG mascots in `frontend/src/lib/poses.js`.
 
 ---
 
 ## 📝 Changelog
+
+### v3.0 - The Real Booth Update (December 2026)
+- Redesigned every page and rebuilt rendering on a single canvas renderer.
+- Added shot picking, single retakes, GIF output, 4x6 printing, event mode, album, drawing, custom frames, captions, patterns, themes, and undo/redo.
+- Moved autosave from localStorage to IndexedDB.
+- Moved background removal into the browser and encrypted QR sharing end to end.
+- Replaced emoji stickers with 81 original SVG stickers.
+- Added offline mode and app installation.
+- Removed background music.
 
 ### v2.0 - The Interactivity Update (August 2026)
 - **Global 8-bit Music:** Relaxing Mario-style BGM now plays across all pages.

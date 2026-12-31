@@ -1,6 +1,21 @@
 export const templates = [
   // --- PHOTOSTRIP CATEGORY ---
   {
+    id: "strip-4-slim",
+    category: "PHOTOSTRIP",
+    name: "Slim 4 Strip",
+    description: "4 photos, true 2x6 inch ratio",
+    width: 600, height: 1800, slots: 4,
+    frameColor: "#F9A8D4", textColor: "#111111", slotShape: "square",
+    layout: [
+      { x: 40, y: 40, w: 520, h: 365 },
+      { x: 40, y: 430, w: 520, h: 365 },
+      { x: 40, y: 820, w: 520, h: 365 },
+      { x: 40, y: 1210, w: 520, h: 365 }
+    ],
+    decor: ["hati", "bintang", "lesgo", "kilau"]
+  },
+  {
     id: "strip-3",
     category: "PHOTOSTRIP",
     name: "Classic 3 Strip",
@@ -12,14 +27,7 @@ export const templates = [
       { x: 50, y: 450, w: 500, h: 350 },
       { x: 50, y: 850, w: 500, h: 350 }
     ],
-    stickers: [
-      { emoji: "⚡", x: -40, y: 1200, size: 250 },
-      { emoji: "🎸", x: 400, y: 700, size: 220 },
-      { emoji: "🕺", x: -50, y: 300, size: 200 },
-      { emoji: "✨", x: 200, y: 20, size: 120 },
-      { emoji: "🎉", x: 420, y: 100, size: 180 },
-      { emoji: "🎤", x: -30, y: 850, size: 160 }
-    ]
+    decor: ["petir", "lesgo", "kilau", "maskot-cool", "kaset", "bintang"]
   },
   {
     id: "strip-4",
@@ -34,14 +42,7 @@ export const templates = [
       { x: 50, y: 850, w: 500, h: 350 },
       { x: 50, y: 1250, w: 500, h: 350 }
     ],
-    stickers: [
-      { emoji: "🔥", x: 0, y: 1650, size: 280 },
-      { emoji: "💯", x: 350, y: 1100, size: 200 },
-      { emoji: "💥", x: -50, y: 700, size: 250 },
-      { emoji: "😎", x: 380, y: 300, size: 220 },
-      { emoji: "🙌", x: 200, y: 20, size: 180 },
-      { emoji: "🧨", x: 420, y: 1550, size: 190 }
-    ]
+    decor: ["api", "wkwk", "bintang", "petir"]
   },
   {
     id: "strip-3-spaced",
@@ -55,14 +56,7 @@ export const templates = [
       { x: 50, y: 550, w: 500, h: 400 },
       { x: 50, y: 1050, w: 500, h: 400 }
     ],
-    stickers: [
-      { emoji: "🚀", x: 350, y: 1500, size: 280 },
-      { emoji: "🪐", x: -60, y: 900, size: 250 },
-      { emoji: "👽", x: 400, y: 400, size: 220 },
-      { emoji: "🌠", x: -30, y: -20, size: 200 },
-      { emoji: "🛸", x: 150, y: 1350, size: 180 },
-      { emoji: "☄️", x: -20, y: 450, size: 150 }
-    ]
+    decor: ["planet", "kilau", "bintang", "petir", "lesgo", "planet"]
   },
   {
     id: "strip-3-rounded",
@@ -76,14 +70,7 @@ export const templates = [
       { x: 50, y: 450, w: 500, h: 350 },
       { x: 50, y: 850, w: 500, h: 350 }
     ],
-    stickers: [
-      { emoji: "🧸", x: 350, y: 1250, size: 250 },
-      { emoji: "🎈", x: -50, y: 700, size: 280 },
-      { emoji: "☁️", x: 350, y: 300, size: 200 },
-      { emoji: "🎀", x: 150, y: -30, size: 180 },
-      { emoji: "🍭", x: 400, y: -10, size: 150 },
-      { emoji: "🎠", x: -40, y: 1100, size: 220 }
-    ]
+    decor: ["balon", "pita", "bintang", "maskot-senyum", "hati", "pelangi"]
   },
   {
     id: "strip-3-wavy",
@@ -97,14 +84,7 @@ export const templates = [
       { x: 50, y: 450, w: 500, h: 350 },
       { x: 50, y: 850, w: 500, h: 350 }
     ],
-    stickers: [
-      { emoji: "🌸", x: 200, y: 1250, size: 280 },
-      { emoji: "🦋", x: -50, y: 700, size: 220 },
-      { emoji: "🐝", x: 400, y: 300, size: 180 },
-      { emoji: "🌷", x: 10, y: -30, size: 250 },
-      { emoji: "🌺", x: 450, y: 800, size: 160 },
-      { emoji: "🍄", x: -20, y: 350, size: 140 }
-    ]
+    decor: ["bunga", "kupu", "ceri", "maskot-peace", "bunga", "kilau"]
   },
   {
     id: "strip-3-deco",
@@ -118,14 +98,7 @@ export const templates = [
       { x: 50, y: 450, w: 500, h: 350 },
       { x: 50, y: 850, w: 500, h: 350 }
     ],
-    stickers: [
-      { emoji: "👑", x: 180, y: 1200, size: 250 },
-      { emoji: "💎", x: -40, y: 700, size: 220 },
-      { emoji: "🥂", x: 400, y: 300, size: 220 },
-      { emoji: "✨", x: 10, y: -20, size: 180 },
-      { emoji: "💄", x: 450, y: 900, size: 160 },
-      { emoji: "👛", x: -30, y: 250, size: 180 }
-    ]
+    decor: ["mahkota", "kilau", "pita", "hati", "bestie", "bintang"]
   },
 
   // --- 4X6 / 4R CATEGORY ---
@@ -137,14 +110,7 @@ export const templates = [
     width: 1200, height: 800, slots: 1,
     frameColor: "#111111", textColor: "#FFFFFF", slotShape: "square",
     layout: [{ x: 50, y: 50, w: 1100, h: 600 }],
-    stickers: [
-      { emoji: "✈️", x: 950, y: 550, size: 250 },
-      { emoji: "🌴", x: -30, y: 550, size: 300 },
-      { emoji: "🏖️", x: -50, y: -20, size: 280 },
-      { emoji: "☀️", x: 1000, y: -40, size: 260 },
-      { emoji: "🗺️", x: 450, y: 620, size: 150 },
-      { emoji: "🍹", x: 800, y: -10, size: 180 }
-    ]
+    decor: ["pelangi", "maskot-kaget", "bintang", "boba"]
   },
   {
     id: "4r-grid-4",
@@ -159,14 +125,7 @@ export const templates = [
       { x: 50, y: 375, w: 525, h: 275 },
       { x: 625, y: 375, w: 525, h: 275 }
     ],
-    stickers: [
-      { emoji: "🎨", x: 480, y: 250, size: 280 },
-      { emoji: "🖌️", x: -50, y: 550, size: 250 },
-      { emoji: "🌈", x: 950, y: -40, size: 280 },
-      { emoji: "🎭", x: 1000, y: 550, size: 250 },
-      { emoji: "✂️", x: 500, y: 600, size: 160 },
-      { emoji: "🖍️", x: 0, y: -10, size: 180 }
-    ]
+    decor: ["pelangi", "bunga", "petir", "kilau"]
   },
   {
     id: "4r-left-large",
@@ -180,14 +139,7 @@ export const templates = [
       { x: 800, y: 50, w: 350, h: 275 },
       { x: 800, y: 375, w: 350, h: 275 }
     ],
-    stickers: [
-      { emoji: "🎮", x: 600, y: 450, size: 300 },
-      { emoji: "👾", x: 1000, y: 200, size: 220 },
-      { emoji: "🕹️", x: -50, y: 550, size: 280 },
-      { emoji: "🎧", x: 1000, y: -40, size: 250 },
-      { emoji: "🏆", x: 300, y: -20, size: 160 },
-      { emoji: "🎯", x: -20, y: -10, size: 180 }
-    ]
+    decor: ["petir", "kaset", "bintang", "maskot-cool", "wkwk", "api"]
   },
   {
     id: "4r-single-v",
@@ -197,14 +149,7 @@ export const templates = [
     width: 800, height: 1200, slots: 1,
     frameColor: "#111111", textColor: "#FFFFFF", slotShape: "square",
     layout: [{ x: 50, y: 50, w: 700, h: 900 }],
-    stickers: [
-      { emoji: "🛹", x: 550, y: 850, size: 280 },
-      { emoji: "🧱", x: -50, y: 850, size: 250 },
-      { emoji: "🏙️", x: 600, y: -20, size: 250 },
-      { emoji: "🚦", x: -40, y: -40, size: 280 },
-      { emoji: "👟", x: 350, y: 950, size: 160 },
-      { emoji: "🧢", x: 200, y: -10, size: 150 }
-    ]
+    decor: ["lesgo", "api", "kaset", "petir"]
   },
   {
     id: "4r-2-stacked",
@@ -217,14 +162,7 @@ export const templates = [
       { x: 50, y: 50, w: 700, h: 425 },
       { x: 50, y: 525, w: 700, h: 425 }
     ],
-    stickers: [
-      { emoji: "🍔", x: -50, y: 850, size: 280 },
-      { emoji: "🍟", x: 600, y: 850, size: 300 },
-      { emoji: "🥤", x: 600, y: 350, size: 250 },
-      { emoji: "🍕", x: -30, y: 350, size: 250 },
-      { emoji: "🍩", x: -10, y: -20, size: 180 },
-      { emoji: "🌭", x: 650, y: -10, size: 160 }
-    ]
+    decor: ["boba", "donat", "ceri", "gemes"]
   },
 
   // --- POLAROID CATEGORY ---
@@ -236,14 +174,7 @@ export const templates = [
     width: 800, height: 1000, slots: 1,
     frameColor: "#111111", textColor: "#FFFFFF", slotShape: "square",
     layout: [{ x: 50, y: 50, w: 700, h: 700 }],
-    stickers: [
-      { emoji: "📻", x: 580, y: 650, size: 250 },
-      { emoji: "📼", x: -50, y: 650, size: 250 },
-      { emoji: "💾", x: -30, y: -30, size: 220 },
-      { emoji: "📟", x: 600, y: -30, size: 220 },
-      { emoji: "🕹️", x: 300, y: 750, size: 150 },
-      { emoji: "📺", x: -20, y: 300, size: 180 }
-    ]
+    decor: ["kaset", "kamera", "kilau", "hati"]
   },
   {
     id: "polaroid-h",
@@ -253,17 +184,7 @@ export const templates = [
     width: 800, height: 1000, slots: 1,
     frameColor: "#FFFFFF", textColor: "#111111", slotShape: "square",
     layout: [{ x: 50, y: 50, w: 700, h: 500 }],
-    stickers: [
-      { emoji: "🍿", x: -40, y: 480, size: 320 },
-      { emoji: "🎬", x: 550, y: 400, size: 280 },
-      { emoji: "🎞️", x: 600, y: -30, size: 220 },
-      { emoji: "🎟️", x: -30, y: -30, size: 220 },
-      { emoji: "🎥", x: 280, y: 650, size: 280 },
-      { emoji: "😎", x: 650, y: 150, size: 150 },
-      { emoji: "🥤", x: 550, y: 700, size: 300 },
-      { emoji: "⭐", x: 100, y: 780, size: 160 },
-      { emoji: "✨", x: 450, y: 820, size: 120 }
-    ]
+    decor: ["kamera", "bintang", "kaset", "maskot-cool"]
   },
   {
     id: "polaroid-wavy",
@@ -273,14 +194,7 @@ export const templates = [
     width: 800, height: 1000, slots: 1,
     frameColor: "#111111", textColor: "#FFFFFF", slotShape: "wavy",
     layout: [{ x: 50, y: 50, w: 700, h: 700 }],
-    stickers: [
-      { emoji: "🧺", x: 550, y: 650, size: 300 },
-      { emoji: "🍓", x: -50, y: 650, size: 250 },
-      { emoji: "🧁", x: -30, y: -30, size: 220 },
-      { emoji: "🍉", x: 600, y: -30, size: 250 },
-      { emoji: "🍒", x: 350, y: 750, size: 160 },
-      { emoji: "🐜", x: 100, y: -10, size: 120 }
-    ]
+    decor: ["ceri", "donat", "bunga", "kupu"]
   },
   {
     id: "polaroid-deco",
@@ -290,14 +204,7 @@ export const templates = [
     width: 800, height: 1000, slots: 1,
     frameColor: "#111111", textColor: "#FFFFFF", slotShape: "deco",
     layout: [{ x: 50, y: 50, w: 700, h: 700 }],
-    stickers: [
-      { emoji: "💅", x: -50, y: 650, size: 280 },
-      { emoji: "💄", x: 580, y: 650, size: 250 },
-      { emoji: "💍", x: -30, y: -30, size: 220 },
-      { emoji: "💋", x: 600, y: -30, size: 250 },
-      { emoji: "🎀", x: 300, y: -20, size: 160 },
-      { emoji: "💖", x: 650, y: 300, size: 150 }
-    ]
+    decor: ["pita", "hati", "kilau", "gemes"]
   },
   {
     id: "polaroid-2-stacked",
@@ -310,13 +217,43 @@ export const templates = [
       { x: 50, y: 50, w: 700, h: 450 },
       { x: 50, y: 550, w: 700, h: 450 }
     ],
-    stickers: [
-      { emoji: "🔮", x: -50, y: 900, size: 280 },
-      { emoji: "🌙", x: 580, y: 900, size: 250 },
-      { emoji: "🌌", x: 600, y: 400, size: 220 },
-      { emoji: "🦉", x: -30, y: 400, size: 200 },
-      { emoji: "✨", x: 350, y: 1000, size: 160 },
-      { emoji: "🪐", x: 650, y: -20, size: 180 }
-    ]
+    decor: ["planet", "kilau", "bintang", "maskot-cium"]
+  },
+
+  // --- V3: layout ala booth cetak ---
+  {
+    id: "4r-quad-portrait",
+    category: "4X6 / 4R",
+    name: "Quad Portrait",
+    description: "4 portrait slots",
+    width: 800, height: 1200, slots: 4,
+    frameColor: "#FDE047", textColor: "#111111", slotShape: "square",
+    layout: [
+      { x: 40, y: 40, w: 350, h: 480 },
+      { x: 410, y: 40, w: 350, h: 480 },
+      { x: 40, y: 540, w: 350, h: 480 },
+      { x: 410, y: 540, w: 350, h: 480 }
+    ],
+    decor: ["bestie", "hati", "bintang", "bunga"]
+  },
+  {
+    id: "4r-grid-6",
+    category: "4X6 / 4R",
+    name: "Grid 2x3",
+    description: "6 equal slots",
+    width: 800, height: 1200, slots: 6,
+    frameColor: "#4F46E5", textColor: "#FFFFFF", slotShape: "rounded",
+    layout: [
+      { x: 40, y: 40, w: 350, h: 310 },
+      { x: 410, y: 40, w: 350, h: 310 },
+      { x: 40, y: 370, w: 350, h: 310 },
+      { x: 410, y: 370, w: 350, h: 310 },
+      { x: 40, y: 700, w: 350, h: 310 },
+      { x: 410, y: 700, w: 350, h: 310 }
+    ],
+    decor: ["bintang", "hati", "petir", "kilau", "bunga", "api"]
   }
 ];
+
+export const CATEGORIES = [...new Set(templates.map((t) => t.category))];
+export const getTemplate = (id) => templates.find((t) => t.id === id);
