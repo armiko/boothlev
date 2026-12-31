@@ -3,7 +3,10 @@ import { renderCanvas } from "./render";
 const toBlob = (canvas, type, q) =>
   new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("Render gagal"))), type, q));
 
-export const renderPng = async (t, doc, scale = 3) => toBlob(await renderCanvas(t, doc, { scale }), "image/png");
+// Safari di iPhone menolak canvas di atas ~16,7 juta piksel, jadi frame lebar dirender sedikit lebih kecil.
+const MAX_PIXELS = 16_000_000;
+export const renderPng = async (t, doc, scale = 3) =>
+  toBlob(await renderCanvas(t, doc, { scale: Math.min(scale, Math.sqrt(MAX_PIXELS / (t.width * t.height))) }), "image/png");
 
 export const hasMotion = (doc) => doc.placements.some((p) => doc.shots.find((s) => s.id === p.shotId)?.frames?.length > 1);
 

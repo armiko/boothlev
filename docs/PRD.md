@@ -65,9 +65,16 @@ Users who want a quick, easy, and privacy-friendly way to create photobooth-styl
    - Guests can print or send to phone, if the host allows it.
    - Returns to the start screen when idle. Exit requires a 2 second hold.
 
+8. **Foto Bareng (online rooms)**
+   - 2 to 4 people join through a link or QR, without an account.
+   - Live video and audio, with an encrypted image fallback when a direct connection is blocked.
+   - Synchronized countdown. Each person gets their own column, never a shared photo slot.
+   - The host can retake one pose. If the host leaves, the next person becomes host.
+   - Hidden when no backend is configured.
+
 ## Non-Functional Requirements
 - **Responsive:** Must be comfortable to use on mobile phones.
-- **Offline:** Installable. Everything except QR sharing works without a connection after the first visit.
+- **Offline:** Installable. Everything except QR sharing and online rooms works without a connection after the first visit.
 - **Auto Save:** Uses IndexedDB so state is preserved if the page is accidentally refreshed.
 - **High-Quality Rendering:** Preview is low-res for performance, final export is high-res (e.g., 300 DPI).
 - **Design Aesthetic:** Neo-Brutalism (Inspired by Poketo.id). Features thick borders, stark contrasts, heavy use of Archivo Black font, sharp shadows, and classic photobooth styling for templates.

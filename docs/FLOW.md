@@ -30,6 +30,7 @@ graph TD
 2. **Choose Photo Source:**
    - **Upload:** User selects a file from their device.
    - **Camera:** Requests camera access permission via WebRTC.
+   - **Bareng teman:** Creates an online room and an invite link. Up to 4 people see each other, the host starts, and all cameras shoot together. Each person gets a strip, then decorates all strips or only their own.
 3. **Photobooth Mode (Camera):**
    - Takes the slot count plus 0, 2, or 4 spare shots.
    - Timer of 3, 5, or 10 seconds for each shot.

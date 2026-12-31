@@ -15,6 +15,7 @@ export function useCamera() {
   const [status, setStatus] = useState("loading");
   const [devices, setDevices] = useState([]);
   const [rear, setRear] = useState(false);
+  const [track, setTrack] = useState(null);
 
   useEffect(() => {
     let dead = false;
@@ -33,6 +34,7 @@ export function useCamera() {
         await v.play().catch(() => {});
         if (dead) return;
         const track = stream.getVideoTracks()[0];
+        setTrack(track);
         const facing = track.getSettings().facingMode;
         setRear(facing ? facing === "environment" : /\b(back|rear|belakang|environment)\b/i.test(track.label));
         setStatus("ready");
@@ -62,7 +64,7 @@ export function useCamera() {
     setChoice({ deviceId: { exact: d.deviceId } });
   }, [devices]);
 
-  return { videoRef, status, devices, rear, retry, next };
+  return { videoRef, status, devices, rear, track, retry, next };
 }
 
 export function grabFrame(video, { mirror, maxWidth = Infinity, quality = 0.92 }) {

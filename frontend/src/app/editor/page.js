@@ -122,7 +122,7 @@ export default function EditorPage() {
         <ResultPanel t={t} doc={doc}>
           <div className="flex flex-wrap gap-x-6 gap-y-2 font-bold">
             <button onClick={() => setDone(false)} className="h-11 inline-flex items-center gap-2 underline decoration-2 underline-offset-4"><ArrowLeft className="w-5 h-5" />Edit lagi</button>
-            <button onClick={() => router.push(`/booth?template=${t.id}`)} className="h-11 underline decoration-2 underline-offset-4">Foto baru</button>
+            <button onClick={() => router.push(t.base ? `/bareng?template=${t.base}` : `/booth?template=${t.id}`)} className="h-11 underline decoration-2 underline-offset-4">Foto baru</button>
           </div>
         </ResultPanel>
       </div>

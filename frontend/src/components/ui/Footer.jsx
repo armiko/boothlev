@@ -10,6 +10,7 @@ export default function Footer() {
         </a>
       </p>
       <nav className="flex flex-wrap gap-x-6 gap-y-2 font-semibold">
+        <Link href="/bareng" className="hover:text-primary py-1">Foto Bareng</Link>
         <Link href="/changelog" className="hover:text-primary py-1">Changelog</Link>
         <Link href="/tos" className="hover:text-primary py-1">Terms of Service</Link>
         <Link href="/privacy" className="hover:text-primary py-1">Privacy Policy</Link>

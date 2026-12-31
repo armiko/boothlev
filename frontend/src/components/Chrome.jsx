@@ -5,7 +5,7 @@ import Footer from "@/components/ui/Footer";
 import { OfflineManager } from "@/components/Offline";
 
 // Booth, editor, dan Mode Acara memakai layar penuh tanpa navigasi situs.
-const FULLSCREEN = ["/booth", "/editor", "/acara"];
+const FULLSCREEN = ["/booth", "/editor", "/acara", "/bareng"];
 
 export default function Chrome({ children }) {
   const path = usePathname();

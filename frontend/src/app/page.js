@@ -3,6 +3,7 @@ import { Camera } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import AdSlider from "@/components/ui/AdSlider";
 import { OfflineCard } from "@/components/Offline";
+import { ROOMS_ENABLED } from "@/lib/room";
 import { HeroStrip, Showcase } from "@/components/LandingStrips";
 
 export default function Home() {
@@ -43,6 +44,18 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {ROOMS_ENABLED && (
+        <section className="bg-danger border-b-[3px] border-ink px-4 md:px-8 py-16 md:py-24">
+          <div className="max-w-[1376px] mx-auto grid md:grid-cols-[1.2fr_1fr] gap-10 md:gap-16 items-center">
+            <h2 className="display text-4xl md:text-7xl">Beda kota? Tetap satu frame.</h2>
+            <div>
+              <p className="text-lg md:text-xl font-medium max-w-[46ch]">Buat ruang, kirim link-nya, lalu berpose bareng sampai empat orang. Semua kamera menjepret di hitungan yang sama.</p>
+              <Button size="lg" href="/bareng" className="mt-8">Ajak foto bareng</Button>
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="px-4 md:px-8 py-16 md:py-20">
         <div className="max-w-[1376px] mx-auto grid md:grid-cols-[1fr_1.2fr] gap-6 md:gap-16">

@@ -110,7 +110,7 @@ function Booth() {
               {!retake && (
                 <label className="inline-flex items-center gap-1">
                   <span className="sr-only">Jumlah jepretan</span>
-                  <select value={extra} onChange={(e) => setBooth({ extra: +e.target.value })} className="edge bg-white text-ink h-11 px-2 font-bold">
+                  <select value={extra} onChange={(e) => setBooth({ extra: +e.target.value })} className="edge bg-white text-ink h-11 pl-3 pr-9 [--arrow-gap:12px] font-bold">
                     {[0, 2, 4].map((n) => <option key={n} value={n}>{t.slots + n} jepretan</option>)}
                   </select>
                 </label>

@@ -256,4 +256,31 @@ export const templates = [
 ];
 
 export const CATEGORIES = [...new Set(templates.map((t) => t.category))];
-export const getTemplate = (id) => templates.find((t) => t.id === id);
+
+/** Frame yang bisa dipakai Foto Bareng: tiap orang dapat satu photostrip penuh. */
+export const groupTemplates = templates.filter((t) => t.category === "PHOTOSTRIP");
+export const groupId = (id, people) => (people > 1 ? `${id}~${people}` : id);
+
+const groups = new Map();
+/** Photostrip dilebarkan: satu kolom per orang. Slotnya urut per orang, bukan per baris. */
+function groupTemplate(base, people) {
+  const id = groupId(base.id, people);
+  if (!groups.has(id)) {
+    groups.set(id, {
+      ...base,
+      id,
+      base: base.id,
+      name: `${base.name}, ${people} orang`,
+      width: base.width * people,
+      slots: base.slots * people,
+      layout: Array.from({ length: people }, (_, p) => base.layout.map((s) => ({ ...s, x: s.x + p * base.width }))).flat(),
+    });
+  }
+  return groups.get(id);
+}
+
+export const getTemplate = (id) => {
+  const [base, people] = String(id ?? "").split("~");
+  const t = templates.find((x) => x.id === base);
+  return t && /^[2-4]$/.test(people) ? groupTemplate(t, +people) : t;
+};

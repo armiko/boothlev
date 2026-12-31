@@ -1,7 +1,7 @@
 // Kirim ke HP: file dienkripsi di browser, server hanya menitipkan data acak.
 // Kuncinya ada setelah tanda # di link, dan bagian itu tidak pernah dikirim browser ke server.
-const DEV = process.env.NODE_ENV === "development";
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || (DEV ? "http://localhost:4000" : "")).replace(/\/+$/, "");
+export const DEV = process.env.NODE_ENV === "development";
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL || (DEV ? "http://localhost:4000" : "")).replace(/\/+$/, "");
 const TYPES = ["image/png", "image/gif"];
 const AES = "AES-GCM";
 
@@ -9,10 +9,10 @@ const AES = "AES-GCM";
 export const QR_ENABLED = API_URL !== "";
 
 // Saat dites lewat wifi, HP harus memakai alamat komputer ini, bukan localhost.
-const apiBase = () => API_URL.replace("//localhost", `//${window.location.hostname}`);
+export const apiBase = () => API_URL.replace("//localhost", `//${window.location.hostname}`);
 
-const toText = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-const fromText = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+export const toText = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+export const fromText = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
 
 export async function encrypt(blob) {
   const raw = crypto.getRandomValues(new Uint8Array(16));

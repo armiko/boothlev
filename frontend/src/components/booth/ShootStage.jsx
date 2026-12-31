@@ -13,14 +13,14 @@ import { grabFrame, useCamera } from "./useCamera";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const FRAMES = 10;
 
-const CAMERA_ERRORS = {
+export const CAMERA_ERRORS = {
   denied: ["Kamera diblokir", "Klik ikon kamera atau gembok di address bar, izinkan kamera, lalu coba lagi."],
   busy: ["Kamera sedang dipakai", "Tutup Zoom, Meet, atau aplikasi lain yang memakai kamera, lalu coba lagi."],
   missing: ["Kamera tidak ditemukan", "Sambungkan webcam lalu coba lagi, atau pakai foto yang sudah ada."],
   insecure: ["Butuh koneksi HTTPS", "Browser hanya membuka kamera di alamat https:// atau localhost."],
 };
 
-function useSounds() {
+export function useSounds() {
   const muted = useStore((s) => s.isMuted);
   const ctx = useRef(null);
   const shutter = useRef(null);
@@ -206,9 +206,9 @@ export default function ShootStage({ t, look, total, slotOf = (i) => i, filter, 
           <div className="flex flex-wrap gap-2">
             {!kiosk && !running && (
               <>
-                <label className="chip pr-2">
+                <label className="chip pr-3">
                   <span className="hidden sm:inline">Timer</span>
-                  <select value={booth.timer} onChange={(e) => setBooth({ timer: +e.target.value })} aria-label="Timer" className="bg-transparent font-extrabold h-full">
+                  <select value={booth.timer} onChange={(e) => setBooth({ timer: +e.target.value })} aria-label="Timer" className="bg-transparent font-extrabold h-full pr-6 [--arrow-gap:2px]">
                     {[3, 5, 10].map((n) => <option key={n} value={n}>{n} detik</option>)}
                   </select>
                 </label>

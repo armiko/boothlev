@@ -23,6 +23,11 @@ The **Frontend (Next.js)** is a static site that does everything on the device: 
 8. **Background removal:** `src/lib/cutout.worker.js` runs MODNet in a worker. The model is cached with the Cache API after the first use.
 9. **Encrypted sharing:** `src/lib/share.js` encrypts the file with a random AES-GCM key and uploads only the ciphertext. The QR points to `/terima.html#<id>.<key>`, which downloads and decrypts on the phone. Browsers do not send the part after `#` to servers.
 10. **Drawing and custom frames:** strokes are stored as points in template units (`src/lib/strokes.js`). A custom frame is a transparent PNG drawn above the photos and below stickers and strokes (`src/lib/frame.js`).
+11. **Online rooms:** `/bareng#<id>.<key>` joins a room of up to 4 people.
+    - `backend/rooms.js` relays binary messages under `/api/room/<id>`. Everything is AES-GCM encrypted in the browser, so the server only sees sender, target, and size. Only the clock sync is plain text.
+    - `src/lib/room.js` runs a WebRTC mesh. If a pair cannot connect within 9 seconds, it falls back to small encrypted JPEG frames through the server, without audio.
+    - The member with the lowest number is the host. The host sends one start time in server time, and every device takes its own full-resolution photo at that moment, then sends it to the others.
+    - Photos are never merged. `getTemplate("strip-3~3")` returns the photostrip widened to one column per person, so the editor, album, and print work unchanged.
 
 ## Offline Mode
 - `frontend/scripts/build-sw.mjs` runs after `next build`. It lists the files in `out`, hashes them into a version, and writes `out/sw.js` from `scripts/sw.template.js`.

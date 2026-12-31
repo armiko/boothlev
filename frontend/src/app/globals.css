@@ -53,6 +53,17 @@
   .display { font-weight: 900; font-stretch: 116%; letter-spacing: -0.035em; line-height: 0.95; }
   .edge, .field, .chip { border: 3px solid var(--color-ink); }
   .field { @apply bg-white w-full h-12 px-3 text-base font-semibold; }
+  /* Panah bawaan browser menempel ke garis, jadi diganti dengan yang setebal garisnya. */
+  select {
+    --arrow-gap: 14px;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23111' stroke-width='3' stroke-linecap='square'%3E%3Cpath d='M3 5.5l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: 14px;
+    background-position: right var(--arrow-gap) center;
+    text-overflow: ellipsis;
+  }
+  select.field { padding-right: 40px; }
   .field::placeholder { color: #6b6b6b; }
   .chip { @apply bg-white text-ink h-11 px-4 text-sm font-bold whitespace-nowrap inline-flex items-center justify-center gap-2 transition-colors; }
   .chip:hover { @apply bg-primary/50; }

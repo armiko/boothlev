@@ -29,6 +29,7 @@ export default function TermsOfService() {
           <ul className="list-disc pl-5 space-y-2">
             <li>Kami membatasi akses ke API kami secara otomatis (Rate Limiting maksimal 60 request per menit) untuk melindungi kualitas layanan. Permintaan yang melewati batas ini akan ditolak sementara.</li>
             <li>File yang Anda kirim melalui QR Code dihapus otomatis dalam waktu maksimal 24 jam tanpa opsi pemulihan. Kami tidak bisa melihat isinya, jadi Anda bertanggung jawab atas file yang Anda kirim.</li>
+            <li>Di Foto Bareng, Anda bertanggung jawab atas siapa yang Anda undang. Jangan merekam atau menyebarkan foto peserta lain tanpa izin mereka.</li>
             <li>PT Lembur Demi Waifu berhak untuk mencabut akses API Key publik sewaktu-waktu jika ditemukan penyalahgunaan bandwidth atau komputasi server.</li>
           </ul>
 

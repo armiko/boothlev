@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import crypto from 'crypto';
 import rateLimit from 'express-rate-limit';
+import { attachRooms } from './rooms.js';
 
 const app = express();
 const port = 4000;
@@ -88,6 +89,8 @@ app.use((err, req, res, next) => {
   res.status(status).json({ error: tooBig ? 'File is too large' : 'Invalid request' });
 });
 
-app.listen(port, host, () => {
+const server = app.listen(port, host, () => {
   console.log(`🚀 Boothlev API server running at http://localhost:${port}`);
 });
+
+attachRooms(server, { trustProxy });

@@ -1,12 +1,13 @@
 "use client";
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Camera, Upload } from "lucide-react";
+import { Camera, Upload, Users } from "lucide-react";
 import FitStrip from "@/components/FitStrip";
 import { Button } from "@/components/ui/Button";
 import { fileToPhoto } from "@/lib/output";
 import { poseShots } from "@/lib/poses";
-import { CATEGORIES, getTemplate, templates } from "@/lib/templates";
+import { ROOMS_ENABLED } from "@/lib/room";
+import { CATEGORIES, getTemplate, groupTemplates, templates } from "@/lib/templates";
 import { blankDoc, placeShots, useStore } from "@/store/useStore";
 
 const samples = new Map();
@@ -82,6 +83,7 @@ export default function TemplatesPage() {
           <p className="mr-auto font-extrabold text-xl max-sm:w-full" aria-live="polite">{t.name} <span className="font-medium">{t.slots} foto</span></p>
           {error && <p role="alert" className="font-bold bg-white edge px-3 py-2">{error}</p>}
           <Button variant="outline" disabled={busy} onClick={() => fileRef.current.click()} className="max-sm:px-3"><Upload className="w-5 h-5" />{busy ? "Memuat…" : "Upload"}</Button>
+          {ROOMS_ENABLED && groupTemplates.includes(t) && <Button variant="outline" href={`/bareng?template=${t.id}`} className="max-sm:px-3"><Users className="w-5 h-5" />Bareng teman</Button>}
           <Button href={`/booth?template=${t.id}`} className="max-sm:flex-1"><Camera className="w-5 h-5" />Pakai kamera</Button>
         </div>
       </div>

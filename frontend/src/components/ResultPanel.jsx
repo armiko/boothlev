@@ -78,11 +78,11 @@ export default function ResultPanel({ t, doc, allow = { download: true, print: t
 
   return (
     <div className="flex-1 min-h-0 grid md:grid-cols-[1.1fr_1fr] items-stretch">
-      <div className="bg-primary px-6 pt-8 pb-10 md:p-10 flex flex-col items-center min-h-0 md:h-full">
+      <div className="min-w-0 bg-primary px-6 pt-8 pb-10 md:p-10 flex flex-col items-center min-h-0 md:h-full">
         <div className="relative z-10 bg-ink h-6 w-full max-w-[560px] shrink-0" aria-hidden="true" />
-        <div className="overflow-hidden px-8 pb-9 max-w-full">
-          <div className="feed">
-            <StripCanvas t={t} doc={doc} animate={moving} label="Hasil akhir" className="shadow-[0_10px_24px_rgb(0_0_0/0.28)]" style={{ width: wide ? "min(560px, 86vw)" : `min(78vw, calc(min(76dvh, 860px) * ${t.width / t.height}))` }} />
+        <div className="overflow-hidden px-8 pb-9 w-full max-w-[640px]">
+          <div className="feed flex justify-center">
+            <StripCanvas t={t} doc={doc} animate={moving} label="Hasil akhir" className="shadow-[0_10px_24px_rgb(0_0_0/0.28)]" style={{ maxWidth: "100%", width: wide ? "min(560px, 86vw)" : `min(78vw, calc(min(76dvh, 860px) * ${t.width / t.height}))` }} />
           </div>
         </div>
       </div>

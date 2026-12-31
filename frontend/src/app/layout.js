@@ -16,7 +16,7 @@ const CSP = [
   "img-src 'self' data: blob:",
   "media-src 'self' blob:",
   "worker-src 'self' blob:",
-  `connect-src 'self' ${api}`.trim(),
+  `connect-src 'self' ${api} ${api.replace(/^http/, "ws")}`.trim(),
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
