@@ -69,6 +69,7 @@ Create a `.env` file in the `backend` directory (or export it):
 API_KEY=your-secret-api-key
 # Optional
 TRUST_PROXY=0
+HOST=127.0.0.1
 SHARE_MEMORY_MB=512
 ```
 Then run:
@@ -83,7 +84,7 @@ The API server will run on `http://localhost:4000` and require the `x-api-key` h
 - For the frontend, run `npm run build` inside `frontend`. Upload the resulting `out` folder as a standard Static HTML website.
 - Always build with `npm run build`, not `npx next build`: it also generates `out/sw.js` and `out/offline.json` for offline mode. Offline mode needs `https://`, and does not run under `npm run dev`.
 - Do not let Nginx or a CDN cache `/sw.js` for long (send `Cache-Control: no-cache`), otherwise visitors get updates late. After a deploy, visitors keep the old version until they tap "Muat ulang" or close all Boothlev tabs.
-- For the backend, setup a Node.js project for `backend` in aaPanel (via PM2) running on your desired port. Behind its Nginx proxy, set `TRUST_PROXY=1` in `backend/.env`; otherwise all visitors share one rate limit.
+- For the backend, setup a Node.js project for `backend` in aaPanel (via PM2) running on your desired port. Behind its Nginx proxy, set `TRUST_PROXY=1` in `backend/.env`; otherwise all visitors share one rate limit. Also set `HOST=127.0.0.1` so the backend cannot be reached without the proxy. In Nginx, use `proxy_pass http://127.0.0.1:4000/api/;`, not `localhost`.
 - Set `NEXT_PUBLIC_API_URL` to your backend's public domain before building.
 - Deploy the backend together with the frontend: encrypted sharing needs the v3 backend. Both must use `https://`, because browsers only allow the camera and encryption there.
 - The QR server keeps files in memory, so restarting it invalidates existing QR links.

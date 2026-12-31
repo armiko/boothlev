@@ -6,6 +6,8 @@ import rateLimit from 'express-rate-limit';
 
 const app = express();
 const port = 4000;
+// Isi 127.0.0.1 kalau ada reverse proxy, supaya server tidak bisa dihubungi langsung dari luar.
+const host = process.env.HOST || undefined;
 
 // Di belakang reverse proxy, isi jumlah hop-nya (biasanya 1) supaya rate limit
 // menghitung IP pengunjung, bukan IP proxy. Biarkan kosong kalau tanpa proxy.
@@ -86,6 +88,6 @@ app.use((err, req, res, next) => {
   res.status(status).json({ error: tooBig ? 'File is too large' : 'Invalid request' });
 });
 
-app.listen(port, () => {
+app.listen(port, host, () => {
   console.log(`🚀 Boothlev API server running at http://localhost:${port}`);
 });
